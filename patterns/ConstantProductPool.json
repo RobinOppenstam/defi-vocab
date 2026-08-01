@@ -28,10 +28,5 @@
       "GridLadder",
       "SlippageBound"
     ]
-  },
-  "sema_id": "sema:ConstantProductPool#mh:SHA-256:016c4a1f974bf0b194af241cf0271af6ae307f8dcb7285b94ac3e45962e76c60",
-  "sema_ref": "ConstantProductPool#016c",
-  "sema_stub": "016c",
-  "sema_layer": "Society",
-  "sema_category": "Economics"
+  }
 }

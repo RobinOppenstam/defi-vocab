@@ -28,10 +28,5 @@
       "CollateralLiquidation",
       "OracleFreshness"
     ]
-  },
-  "sema_id": "sema:HealthFactor#mh:SHA-256:37f397793a909134ae333f922bb61344c6d8072cc62d9d405a6b36afe6aa16a0",
-  "sema_ref": "HealthFactor#37f3",
-  "sema_stub": "37f3",
-  "sema_layer": "Society",
-  "sema_category": "Economics"
+  }
 }
