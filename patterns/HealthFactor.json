@@ -27,6 +27,7 @@
     "related": [
       "CollateralLiquidation",
       "OracleFreshness"
-    ]
+    ],
+    "domain": "DeFi"
   }
 }

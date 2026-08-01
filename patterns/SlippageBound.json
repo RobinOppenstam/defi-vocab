@@ -27,6 +27,7 @@
     "related": [
       "GuardedSwap",
       "OracleFreshness"
-    ]
+    ],
+    "domain": "DeFi"
   }
 }

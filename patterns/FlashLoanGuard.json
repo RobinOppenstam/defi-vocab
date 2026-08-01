@@ -1,0 +1,38 @@
+{
+  "handle": "FlashLoanGuard",
+  "gloss": "Refuse same-transaction trust in state that flash loans can move",
+  "mechanism": "Any valuation input an attacker can shift within a single transaction \u2014 pool reserves, vault share price, raw contract balances \u2014 must not gate an irreversible action in that same transaction, because flash loans make arbitrarily large capital free for exactly one atomic window. The guard is structural: source prices from prior-block snapshots, time-weighted windows, or {{oracle_freshness}}-checked external feeds, and treat any same-block reading of manipulable state as adversarial input.",
+  "invariants": [
+    "No irreversible action prices itself off state movable within the same transaction",
+    "Atomic capital cannot change the outcome of a valuation gate"
+  ],
+  "preconditions": [
+    "A prior-block, time-weighted, or external price source exists"
+  ],
+  "postconditions": [
+    "Valuation gates hold under arbitrary same-block capital"
+  ],
+  "failure_modes": [
+    "Guarding the obvious swap path but pricing collateral off raw pool reserves elsewhere",
+    "Prior-block snapshot of a pool so illiquid that multi-block manipulation is still cheap",
+    "Assuming a private mempool chain makes atomic manipulation impossible instead of merely harder"
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "related": [
+      "ConstantProductPool",
+      "SlippageBound"
+    ],
+    "domain": "DeFi"
+  },
+  "dependencies": {
+    "references": {
+      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18"
+    }
+  }
+}

@@ -27,6 +27,7 @@
     "related": [
       "CollateralLiquidation",
       "SlippageBound"
-    ]
+    ],
+    "domain": "DeFi"
   }
 }

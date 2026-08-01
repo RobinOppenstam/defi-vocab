@@ -28,6 +28,7 @@
     "related": [
       "GuardedSwap",
       "BridgeSettlement"
-    ]
+    ],
+    "domain": "DeFi"
   }
 }
