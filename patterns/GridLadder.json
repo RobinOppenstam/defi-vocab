@@ -1,0 +1,36 @@
+{
+  "handle": "GridLadder",
+  "gloss": "Ladder of buy and sell levels across a price range with weighted sizing",
+  "mechanism": "Divide a floor-to-ceiling price range into N levels. Each level holds a resting intent: buy when price crosses down into it, sell when price crosses up, sized by a weighting that allocates more capital near the floor for buys and near the ceiling for sells. A filled level is marked and re-armed only after price leaves and re-enters it, preventing repeated fills on noise. Every execution goes through {{guarded_swap}} and its gas cost is charged against the level's PnL, so the ladder's profitability is measured net, not gross.",
+  "invariants": [
+    "At most one live fill per level per crossing",
+    "PnL per level is net of gas and fees"
+  ],
+  "preconditions": [
+    "Price range and level count chosen; capital allocated per weighting"
+  ],
+  "postconditions": [
+    "Fills recorded per level; ladder state re-armed for the next crossing"
+  ],
+  "failure_modes": [
+    "Price exiting the range entirely, leaving the ladder fully in one asset",
+    "Level spacing below fee-plus-slippage cost, guaranteeing losing round-trips",
+    "Missing fill-tracking causing double execution on the same crossing"
+  ],
+  "_meta": {
+    "path": [
+      "Mind",
+      "Strategy"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "related": [
+      "ConstantProductPool"
+    ]
+  },
+  "sema_id": "sema:GridLadder#mh:SHA-256:b2adcc68374c29f04b5acafa29aa7f73298f7ae993d914c1557cfbfe7dd29cc6",
+  "sema_ref": "GridLadder#b2ad",
+  "sema_stub": "b2ad",
+  "sema_layer": "Mind",
+  "sema_category": "Strategy"
+}

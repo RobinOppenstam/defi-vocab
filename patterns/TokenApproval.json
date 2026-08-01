@@ -1,0 +1,38 @@
+{
+  "handle": "TokenApproval",
+  "gloss": "Grant a spender a bounded ERC20 allowance before it moves funds",
+  "mechanism": "Before any router, vault, or bridge can pull tokens, the owner calls approve(spender, amount) and later verifies the live allowance instead of assuming it. The allowance is scoped to the exact spender contract and, where the flow permits, to the exact amount of the pending operation, so a compromised or malicious spender cannot drain beyond the grant. Long-lived infinite approvals trade safety for gas and must be a deliberate choice, not a default.",
+  "invariants": [
+    "No transferFrom succeeds beyond the currently granted allowance",
+    "The spender address is the contract that will actually pull the funds"
+  ],
+  "preconditions": [
+    "Owner holds the token",
+    "Spender contract address is known and trusted"
+  ],
+  "postconditions": [
+    "allowance(owner, spender) covers the pending operation"
+  ],
+  "failure_modes": [
+    "Infinite approval left standing after the interaction ends, widening the blast radius of a later spender compromise",
+    "Approving the token contract itself or a wrong address, bricking the flow",
+    "Non-standard ERC20s that require resetting allowance to zero before changing it"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Protocols"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "related": [
+      "GuardedSwap",
+      "BridgeSettlement"
+    ]
+  },
+  "sema_id": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0",
+  "sema_ref": "TokenApproval#3caa",
+  "sema_stub": "3caa",
+  "sema_layer": "Society",
+  "sema_category": "Protocols"
+}

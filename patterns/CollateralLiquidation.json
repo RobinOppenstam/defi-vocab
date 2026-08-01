@@ -1,0 +1,36 @@
+{
+  "handle": "CollateralLiquidation",
+  "gloss": "Repay an underwater account's debt and seize discounted collateral",
+  "mechanism": "When {{health_factor}} falls to or below 1, any liquidator may repay up to closeFactor of the account's debt and seize collateral worth the repayment plus a liquidation incentive, priced via {{oracle_freshness}}-checked feeds. The close factor limits how much of a position one liquidation can consume; the incentive pays for gas and risk so liquidation happens promptly. The seize path must remain executable exactly when it is needed \u2014 a liveness check that blocks liquidation of the positions it exists for converts bad debt into protocol loss.",
+  "invariants": [
+    "Liquidation strictly improves the target account's solvency",
+    "Seized value equals repaid value plus the declared incentive, at fresh oracle prices"
+  ],
+  "preconditions": [
+    "Target health factor is at or below the liquidation threshold"
+  ],
+  "postconditions": [
+    "Debt reduced, collateral transferred, final state accounted"
+  ],
+  "failure_modes": [
+    "Liquidation blocked by an unrelated safety check exactly when the position is worst",
+    "Incentive computed on a stale price, over- or under-seizing collateral",
+    "Close factor allowing full liquidation of barely-underwater accounts, punishing borrowers"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "related": [
+      "GuardedSwap"
+    ]
+  },
+  "sema_id": "sema:CollateralLiquidation#mh:SHA-256:555da44814eb9bd522988fc43fd867dd13fc18f319025db7069914bf6bb01ede",
+  "sema_ref": "CollateralLiquidation#555d",
+  "sema_stub": "555d",
+  "sema_layer": "Society",
+  "sema_category": "Economics"
+}

@@ -1,0 +1,37 @@
+{
+  "handle": "SlippageBound",
+  "gloss": "Turn a quoted price into an enforced minimum output on-chain",
+  "mechanism": "Quote the expected output off-chain or via a view call, then submit the trade with amountOutMin = quote * (1 - tolerance). The chain, not the client, enforces the bound: if reserves move \u2014 organically or because a front-runner sandwiched the transaction \u2014 the swap reverts instead of filling at a worse price. Tolerance is a risk dial: tight bounds cause revert-noise in volatile pools, loose bounds hand value to MEV searchers.",
+  "invariants": [
+    "Executed output is never below the declared minimum",
+    "The bound is computed from a quote taken before submission, not after"
+  ],
+  "preconditions": [
+    "A current quote for the trade path exists"
+  ],
+  "postconditions": [
+    "Trade filled at or above the minimum, or reverted whole"
+  ],
+  "failure_modes": [
+    "Zero or near-zero minimum silently accepts any execution price",
+    "Tolerance applied to a stale or manipulated quote, making the bound meaningless",
+    "Per-hop bounds forgotten on multi-hop routes, guarding only the final leg"
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "related": [
+      "GuardedSwap",
+      "OracleFreshness"
+    ]
+  },
+  "sema_id": "sema:SlippageBound#mh:SHA-256:62e2ad61a15089792292234396de6e3d27402066d0bde81a250a97adbeb1c10b",
+  "sema_ref": "SlippageBound#62e2",
+  "sema_stub": "62e2",
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety"
+}

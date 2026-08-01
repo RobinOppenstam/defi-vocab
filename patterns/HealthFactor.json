@@ -1,0 +1,37 @@
+{
+  "handle": "HealthFactor",
+  "gloss": "Collateral-to-debt ratio that gates borrowing and triggers liquidation",
+  "mechanism": "Each position's risk is one number: risk-adjusted collateral value (collateral * collateralFactor, in oracle prices) divided by debt value with accrued interest. Above 1 the account may borrow further up to its limit; at or below 1 it becomes liquidatable. Interest accrual moves the number continuously, so it must be recomputed with fresh accrual at every gate \u2014 borrow, redeem, transfer of collateral \u2014 not read from cache.",
+  "invariants": [
+    "No action may leave an account's health factor below 1 unless it is a liquidation improving it",
+    "Debt includes interest accrued to the current block"
+  ],
+  "preconditions": [
+    "Oracle prices for all collateral and debt assets are available"
+  ],
+  "postconditions": [
+    "The gate passed only if the post-action position remains solvent"
+  ],
+  "failure_modes": [
+    "Checking health before interest accrual, letting accounts act on stale solvency",
+    "A collateral factor of 100% leaving no buffer for price movement between blocks",
+    "Safety checks so strict that liquidation itself is blocked, freezing bad debt"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "related": [
+      "CollateralLiquidation",
+      "OracleFreshness"
+    ]
+  },
+  "sema_id": "sema:HealthFactor#mh:SHA-256:37f397793a909134ae333f922bb61344c6d8072cc62d9d405a6b36afe6aa16a0",
+  "sema_ref": "HealthFactor#37f3",
+  "sema_stub": "37f3",
+  "sema_layer": "Society",
+  "sema_category": "Economics"
+}

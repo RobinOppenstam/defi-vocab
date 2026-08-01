@@ -1,0 +1,37 @@
+{
+  "handle": "OracleFreshness",
+  "gloss": "Validate a price feed's staleness and sanity before trusting it",
+  "mechanism": "Before a price is used for anything irreversible \u2014 liquidation, margin checks, settlement \u2014 verify updatedAt is within the feed's heartbeat, the answer is positive and within plausible deviation of its previous value, and the round is complete. A price that fails any check must halt the operation, not fall back silently to the last value. Spot reserves of a single AMM pool are not an oracle: they are flash-loan-manipulable state.",
+  "invariants": [
+    "No irreversible operation consumes a price older than the feed heartbeat",
+    "Manipulable spot state is never the sole price source"
+  ],
+  "preconditions": [
+    "Feed metadata (updatedAt, round) is readable on-chain"
+  ],
+  "postconditions": [
+    "Consumed price is fresh, sane, and attributable to a feed round"
+  ],
+  "failure_modes": [
+    "Staleness check present but heartbeat constant wrong for the chain, so it never fires",
+    "Deviation guard compares the feed against itself, going dead instead of catching outliers",
+    "TWAP window short enough to manipulate within one block on low-liquidity pools"
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Verification"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "related": [
+      "CollateralLiquidation",
+      "SlippageBound"
+    ]
+  },
+  "sema_id": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18",
+  "sema_ref": "OracleFreshness#29f3",
+  "sema_stub": "29f3",
+  "sema_layer": "Infrastructure",
+  "sema_category": "Verification"
+}

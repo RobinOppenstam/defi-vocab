@@ -1,0 +1,37 @@
+{
+  "handle": "GuardedSwap",
+  "gloss": "The approve, quote, bound, execute, verify sequence for a safe swap",
+  "mechanism": "A swap is not one call but a guarded sequence. First {{token_approval}} grants the router exactly what the trade needs. A quote is taken and {{slippage_bound}} converts it into an enforced minimum output; {{tx_deadline}} bounds how long the intent may wait in the mempool. Only then is the swap submitted, and the receipt is checked for the actual fill before any downstream accounting records the trade. Simulating the exact calldata first (dry-run) catches path and decimal errors before real funds move.",
+  "invariants": [
+    "Funds only move after allowance, minimum output, and deadline are all in place",
+    "Recorded fill comes from the receipt, not from the quote"
+  ],
+  "preconditions": [
+    "A quotable route exists for the pair"
+  ],
+  "postconditions": [
+    "Trade executed within its declared bounds and recorded from receipt state"
+  ],
+  "failure_modes": [
+    "Recording the quoted amount instead of the executed amount, corrupting PnL accounting",
+    "Re-approving on every trade when a bounded standing allowance was intended, doubling gas",
+    "Guarding the swap but not the multi-hop legs inside it"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Protocols"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "related": [
+      "GridLadder",
+      "BridgeSettlement"
+    ]
+  },
+  "sema_id": "sema:GuardedSwap#mh:SHA-256:034bab02c978f5f4d0a3d846b8146167c76b0d6d67c6a7c33a41ac543ea66b9e",
+  "sema_ref": "GuardedSwap#034b",
+  "sema_stub": "034b",
+  "sema_layer": "Society",
+  "sema_category": "Protocols"
+}
