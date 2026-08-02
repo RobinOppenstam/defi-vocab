@@ -1,0 +1,37 @@
+{
+  "handle": "LPPosition",
+  "gloss": "Provide two-sided liquidity: sell volatility for fees, net of divergence.",
+  "mechanism": "Depositing both assets into a {{constant_product_pool}} mints a claim on a fixed fraction of reserves; as the price ratio moves, the pool rebalances the depositor into the depreciating asset, so the position is structurally short realized volatility and long fee flow. The accounting identity is exit value minus the value of the identical initial basket held unpooled over the same interval. That difference, divergence loss, is deterministic in the ending price ratio and independent of the path taken to reach it. The position clears only when accrued fees exceed that term, so a fee APR quoted against deposited notional carries no information without its paired loss. Narrowing the range concentrates reserves into a band, multiplying fee share per unit of capital while forcing full conversion into one asset the moment price leaves the band.",
+  "invariants": [
+    "Position performance is measured against the same basket held unpooled over the identical interval.",
+    "Reported yield is net of realized divergence loss, never gross fee accrual."
+  ],
+  "preconditions": [
+    "Entry quantities and the entry price ratio of both assets are recorded at mint."
+  ],
+  "postconditions": [
+    "Each exit books accrued fees and loss versus holding attributed to the same interval."
+  ],
+  "failure_modes": [
+    "Gross APR illusion: quoting fee yield against deposited notional with no paired loss term reports a profitable position that in fact underperformed simply holding.",
+    "Range abandonment: a concentrated position whose price leaves the band converts fully into the weaker asset and stops earning, so the loss keeps running with no fee offset.",
+    "Balance-mutating tokens: a rebasing or fee-on-transfer asset changes reserves without a swap, breaking the share-to-reserve ratio and mispricing every later mint and burn."
+  ],
+  "dependencies": {
+    "references": {
+      "constant_product_pool": "ConstantProductPool"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "DelegatedStake"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "handle": "RewardSiphonGuard",
+  "gloss": "Accrue rewards by stake times time so late deposits cannot siphon a period.",
+  "mechanism": "Reward accrual is computed as stake multiplied by time held, not as stake observed at claim time. The pool maintains a monotonic reward-per-share accumulator advanced on every emission, and each position stores the accumulator value read at entry; payout is the delta between the current value and the stored one, so a deposit made one block before a checkpoint earns one block of emission rather than a full period. Positions entering {{delegated_stake}} mid-epoch are snapshotted before the accrual window opens rather than after, and claimable balances vest over a lockout, so a deposit-claim-withdraw cycle inside a single transaction yields nothing. Withdrawals settle against the same accumulator, so exiting early cannot round in the holder's favor at the pool's expense.",
+  "invariants": [
+    "Reward paid to a position never exceeds the accumulator delta between its entry snapshot and its claim block.",
+    "Total rewards distributed in an epoch never exceed that epoch's funded emission budget."
+  ],
+  "preconditions": [
+    "The reward accumulator advances monotonically and is updated before any stake balance changes.",
+    "Every position records the accumulator value observed at entry."
+  ],
+  "postconditions": [
+    "A deposit followed by a claim in the same block yields zero reward.",
+    "Claimed rewards stay proportional to stake-weighted time held across every exit path."
+  ],
+  "failure_modes": [
+    "Checkpoint sniping: rewards read the stake balance at a snapshot block instead of time-weighted stake, so a flash deposit at the boundary collects a full period's emission funded entirely by long-term holders.",
+    "Epoch-boundary drift: the accumulator is updated after the balance write, so a late depositor inherits accrual generated before entry and dilutes every prior staker pro rata.",
+    "Vest bypass by transfer: the lockout tracks the position token rather than the account, so transferring it before vesting moves unvested rewards to a fresh address and defeats the window."
+  ],
+  "dependencies": {
+    "references": {
+      "delegated_stake": "DelegatedStake"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "ShareInflationGuard"
+    ]
+  }
+}

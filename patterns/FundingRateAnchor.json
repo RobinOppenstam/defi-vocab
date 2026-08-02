@@ -1,0 +1,35 @@
+{
+  "handle": "FundingRateAnchor",
+  "gloss": "Anchor perp price to spot with periodic funding paid between longs and shorts.",
+  "mechanism": "A perpetual has no expiry, so convergence to spot is enforced economically rather than by settlement. Each interval the venue computes a premium, the perp mark minus a multi-venue spot index, smooths it, adds an interest component, and clamps it to a cap. The resulting rate is paid directly between position holders in proportion to notional: when the perp trades above index, longs pay shorts, taxing the crowded side until arbitrageurs short the perp and buy spot to collect it. That cash flow is also information. Persistently extreme funding measures how leveraged and one-sided the book has become, and a sign flip marks the moment the paying side capitulates. The basis trade monetizes the anchor directly, holding spot against a short perp and collecting funding until the premium compresses.",
+  "invariants": [
+    "Funding is a transfer between longs and shorts of equal magnitude; the venue's net position in the payment is zero.",
+    "The sign of the funding payment matches the sign of the perp premium to the index over the same interval."
+  ],
+  "preconditions": [
+    "A spot index aggregating multiple venues is available and resistant to single-venue manipulation.",
+    "Positions are marked and funding is settled on a fixed, published interval."
+  ],
+  "postconditions": [
+    "Sustained premium is arbitraged toward zero as carry cost on the crowded side accumulates.",
+    "Funding paid and received is attributable per position and per settlement interval."
+  ],
+  "failure_modes": [
+    "Index manipulation: the spot index draws on thin venues, so pushing one book moves the premium and lets an attacker harvest funding or drive marks against the opposite side.",
+    "Cap saturation: funding pins to its clamp during a squeeze, so the anchor stops scaling with the dislocation and the perp holds a premium no carry trade can profitably close.",
+    "Split-venue basis: the spot leg sits on another venue or in a different collateral asset, so a margin call on the perp leg forces an exit at the worst moment and the neutral trade realizes the full move."
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "LiquidationCascadeSignal",
+      "SpreadArbitrage"
+    ]
+  }
+}

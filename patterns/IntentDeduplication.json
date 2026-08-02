@@ -1,0 +1,35 @@
+{
+  "handle": "IntentDeduplication",
+  "gloss": "Collapse duplicate triggers into one execution inside a keyed dedup window.",
+  "mechanism": "Each actionable trigger is reduced to an identity key built from market, side, the specific level or signal id, and the originating source, then hashed. Before dispatch the executor writes that key to a store with a TTL of T seconds using a conditional insert or a unique index, so the check and the claim are one atomic operation and two concurrent workers cannot both win. A rejected insert means a duplicate: the trigger is dropped, counted, and logged rather than executed. The store must survive restarts and deploys, since an in-process map resets the window silently and the first message after a crash re-executes whatever the crash interrupted. T is chosen from the shortest legitimate re-entry interval for that key, not from the retry cadence of the noisiest producer.",
+  "invariants": [
+    "For any identity key, at most one execution is dispatched within a T-second window.",
+    "The duplicate check and the claim of the key are atomic; no interleaving admits two winners."
+  ],
+  "preconditions": [
+    "Every trigger source produces a deterministic identity key for semantically identical intents.",
+    "The dedup store is durable across process restarts and shared by all replicas."
+  ],
+  "postconditions": [
+    "Retried webhooks, replayed messages, and double-fired signals produce exactly one order.",
+    "Suppressed duplicates are recorded with their key and source for later reconciliation."
+  ],
+  "failure_modes": [
+    "Volatile window: keys live in process memory, so a restart or a second replica clears the window and a retried webhook fires an identical second order at the worst possible price.",
+    "Over-broad key: the key omits the price level or signal timestamp, so a legitimate second entry at a different rung is silently suppressed and the ladder develops a hole nobody sees.",
+    "Check-then-act race: lookup and insert are separate calls, so two workers consuming the same message both read empty and both execute, doubling intended size with no error raised."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "GridLadder",
+      "TxDeadline"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "handle": "PriceImpactBudget",
+  "gloss": "Reject or split trades whose own size would move the pool past a cap.",
+  "mechanism": "Impact is the trade's own footprint on the curve, and it is computable before submission: for a {{constant_product_pool}} the executed average price against spot is a closed form in trade size over reserve depth, so the penalty grows superlinearly with the ratio of input to available liquidity and is fully known ex ante. The budget is a policy ceiling applied at that moment, rejecting or resizing any order whose predicted impact exceeds a configured fraction of mid price. This is orthogonal to a bound on realized output, which fires only after execution and cannot separate self-inflicted movement from movement caused by other traders in the same block. When a size exceeds the ceiling, the remedy is decomposition: split across venues or across blocks so each child pays a smaller penalty and depth replenishes between fills.",
+  "invariants": [
+    "No order is submitted whose predicted impact exceeds the configured ceiling.",
+    "Predicted impact is computed from reserves read in the same block as the submission decision."
+  ],
+  "preconditions": [
+    "Pool reserves and the fee tier are readable before the order is built."
+  ],
+  "postconditions": [
+    "An oversized order is either resized below the ceiling or decomposed into child orders each below it."
+  ],
+  "failure_modes": [
+    "Depth blindness: sizing from a spot quote instead of reserves omits the superlinear term, so a trade that looks marginal at the top of the book executes tens of percent worse.",
+    "Budget laundering: splitting one oversized order into children that all land in the same block leaves aggregate impact unchanged while every child passes its individual check.",
+    "Stale-reserve evaluation: checking the ceiling against cached reserves lets a pool that has since been drained accept a trade whose real impact is effectively unbounded."
+  ],
+  "dependencies": {
+    "references": {
+      "constant_product_pool": "ConstantProductPool"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "SlippageBound"
+    ]
+  }
+}

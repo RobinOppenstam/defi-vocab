@@ -1,0 +1,33 @@
+{
+  "handle": "VotingSnapshot",
+  "gloss": "Fix voting weight at a block that precedes the proposal itself.",
+  "mechanism": "Balances and delegations are checkpointed on every transfer, so weight at any historical block is recoverable by binary search over a per-account checkpoint array. A proposal records one snapshot block at creation, and every vote resolves weight at that single block, which makes tokens bought, borrowed, or redelegated afterward worth nothing on that proposal. The ordering carries the security, not the lookup: the snapshot must be strictly earlier than the block in which voting opens, otherwise weight can be acquired and used inside the same atomic transaction that creates the proposal. Total supply used for quorum must be read at that same block, since a quorum denominator taken live while numerators are historical drifts with any mint or burn that lands during the voting period.",
+  "invariants": [
+    "Every vote on a proposal resolves weight at the single block recorded at proposal creation.",
+    "Quorum is evaluated against total supply read at that same snapshot block."
+  ],
+  "preconditions": [
+    "Balances and delegations are checkpointed on every transfer so historical weight is recoverable."
+  ],
+  "postconditions": [
+    "Tokens acquired or delegated after the snapshot block carry zero weight on that proposal."
+  ],
+  "failure_modes": [
+    "Snapshot at creation block: taking the snapshot in the proposal's own block lets an attacker borrow supply, propose, vote, and repay within one transaction.",
+    "Mixed-block tallying: resolving some voters at the snapshot and others at the current block lets a holder move tokens to a fresh address and vote the same balance twice.",
+    "Live-supply quorum: comparing historical votes against current total supply lets a mint during voting sink a passing proposal, or a burn lift a failing one over the bar."
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Governance"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "TimelockGovernance",
+      "FlashLoanGuard"
+    ]
+  }
+}

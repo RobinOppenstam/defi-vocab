@@ -1,0 +1,97 @@
+{
+  "handle": "TradeLedger",
+  "gloss": "Append every fill immutably and derive PnL and exposure as views.",
+  "mechanism": "Every fill is written once as an immutable row: timestamp, venue, instrument, side, price, filled size, fee, gas paid, transaction hash, and the intent id that caused it. No field is ever updated in place; corrections arrive as new rows carrying a reversal marker, so the sequence stays a complete causal history from signal to settlement. Position, average entry, realized and unrealized PnL, and per-strategy exposure are computed by folding the log, and any cache stores the log offset it was computed from so it can be invalidated and rebuilt from zero. Reconciliation replays on-chain receipts against the ledger and flags rows whose recorded price, size, or fee disagrees with the chain, surfacing exactly the drift a mutable position table would have absorbed silently.",
+  "invariants": [
+    "Ledger rows are append-only; no field of a written fill is mutated or deleted.",
+    "Every derived metric equals the fold of the ledger prefix it names and recomputes to the same value."
+  ],
+  "preconditions": [
+    "Each order carries an intent id that is written onto every fill it produces.",
+    "Fill writes are idempotent under transaction hash so replays cannot double-count."
+  ],
+  "postconditions": [
+    "Current position and PnL are reproducible from the log alone with no external state.",
+    "Any discrepancy against on-chain receipts localizes to a specific row and intent."
+  ],
+  "failure_modes": [
+    "Mutable position table: size and average entry are updated in place, so when they disagree with the fill history nothing identifies which is wrong and the strategy trades a phantom position.",
+    "Unrecorded execution cost: fees and gas are omitted from rows, so PnL reads positive on a strategy that is net-negative after costs and the sizing model keeps scaling it up.",
+    "Order-level logging: only requests are recorded rather than each fill, so a partially filled entry books as complete and the account carries exposure the ledger cannot see."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Data Structures"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "GasAccounting",
+      "PositionSizing"
+    ]
+  },
+  "data_schema": {
+    "type": "object",
+    "description": "One immutable fill row; the ledger is an append-only sequence of these.",
+    "required": [
+      "timestamp",
+      "venue",
+      "instrument",
+      "side",
+      "price",
+      "size",
+      "fee",
+      "gas_paid",
+      "tx_hash",
+      "intent_id"
+    ],
+    "properties": {
+      "timestamp": {
+        "type": "integer",
+        "description": "Unix seconds at fill"
+      },
+      "venue": {
+        "type": "string"
+      },
+      "instrument": {
+        "type": "string"
+      },
+      "side": {
+        "type": "string",
+        "enum": [
+          "buy",
+          "sell"
+        ]
+      },
+      "price": {
+        "type": "string",
+        "description": "Decimal string to avoid float drift"
+      },
+      "size": {
+        "type": "string",
+        "description": "Decimal string, filled quantity"
+      },
+      "fee": {
+        "type": "string",
+        "description": "Decimal string in quote units"
+      },
+      "gas_paid": {
+        "type": "string",
+        "description": "Decimal string in native units"
+      },
+      "tx_hash": {
+        "type": "string"
+      },
+      "intent_id": {
+        "type": "string",
+        "description": "The signal or order intent that caused this fill"
+      },
+      "reversal_of": {
+        "type": "string",
+        "description": "tx_hash of the row this correction reverses"
+      }
+    }
+  }
+}

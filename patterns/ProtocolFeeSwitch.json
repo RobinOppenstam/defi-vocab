@@ -1,0 +1,33 @@
+{
+  "handle": "ProtocolFeeSwitch",
+  "gloss": "Divert a bounded share of protocol revenue to the treasury by governance.",
+  "mechanism": "A privileged setter splits an already-collected revenue stream rather than adding to it. On a swap venue the growth in reserves between liquidity events is decomposed and a configured fraction is skimmed to a treasury recipient at the next mint or burn; on a lending market a reserve factor withholds part of accrued borrower interest before the supplier index advances. The user-facing fee does not change, so nothing in the trade path signals the switch. What changes is the provider's realized yield, and because the split applies to capital already committed under the previous terms, the repricing is retroactive. Sound implementations bound the fraction with a maximum enforced in code, route activation through a queued and delayed governance action, and emit old and new values so integrators can reprice before the change binds.",
+  "invariants": [
+    "The diverted fraction never exceeds the maximum encoded at deployment.",
+    "A change to the fraction takes effect only after the governance delay has elapsed."
+  ],
+  "preconditions": [
+    "A treasury recipient address is set before any nonzero fraction is activated."
+  ],
+  "postconditions": [
+    "The provider share plus the treasury share equals the total revenue accrued in the interval."
+  ],
+  "failure_modes": [
+    "Silent activation: flipping the switch with no event and no delay reprices every open position's yield while integrators keep quoting the old return to depositors.",
+    "Unbounded fraction: a setter with no ceiling lets captured governance route the entire revenue stream to the treasury, expropriating providers without ever touching principal.",
+    "Accrual-order inversion: skimming the treasury share after the supplier index has already advanced counts the same interest twice, so the pool owes more than it holds."
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Governance"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "ConstantProductPool",
+      "KinkedInterestModel"
+    ]
+  }
+}

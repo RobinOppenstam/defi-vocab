@@ -1,0 +1,35 @@
+{
+  "handle": "PrivateOrderflow",
+  "gloss": "Route transactions through private relays so searchers never see them pending.",
+  "mechanism": "Instead of broadcasting to the public mempool, the transaction is submitted directly to a builder or relay that includes it in a block without gossiping it, so no searcher ever observes it as a pending candidate to sandwich. Bundles let several transactions land atomically at a chosen position, and revert protection means a failing simulation simply never lands rather than burning gas on chain. The threat model is chain-specific: on a mempool chain the exposure window runs from broadcast to inclusion, while on a sequencer-ordered rollup there is no public mempool at all but the sequencer itself observes and orders everything, so privacy from searchers is not privacy from the operator. The trade is real, adding latency plus a censorship dependency on whoever accepts the bundle.",
+  "invariants": [
+    "A privately submitted transaction is never propagated to the public mempool before inclusion.",
+    "A bundle lands in full at its target block or does not land at all."
+  ],
+  "preconditions": [
+    "At least one relay or builder accepting direct submission is reachable for the target chain.",
+    "The transaction tolerates added inclusion latency and the possibility of never landing."
+  ],
+  "postconditions": [
+    "Frontrunning and sandwiching by mempool observers are eliminated for that transaction.",
+    "Failed transactions are dropped before inclusion rather than settling as reverted on chain."
+  ],
+  "failure_modes": [
+    "False privacy on a rollup: the team routes through a private endpoint on a sequencer-ordered chain and relaxes slippage discipline, while the sequencer and its priority auction still reorder around them.",
+    "Relay censorship or downtime: the single builder accepting the flow stalls or filters the address, and time-critical liquidations and repayments never land during the block that mattered.",
+    "Leaky fallback: the client retries into the public mempool after a relay timeout, exposing the transaction it was built to hide exactly when congestion peaks and searchers are most active."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "SlippageBound",
+      "FlashLoanGuard"
+    ]
+  }
+}

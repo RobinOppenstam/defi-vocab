@@ -1,0 +1,33 @@
+{
+  "handle": "GasAccounting",
+  "gloss": "Charge receipt-measured gas to the trade that spent it.",
+  "mechanism": "Every broadcast transaction is followed to its receipt, and gasUsed multiplied by effectiveGasPrice is charged to the position or ladder level that caused it, denominated in the same unit as that trade's profit. Attribution happens at fill time rather than by monthly aggregate, so per-level and per-strategy results are reported net. A gross number is not an approximation of the net one: gas is fixed per transaction while edge scales with size, so the two diverge fastest exactly where trades are smallest and most frequent. The send path is explicit rather than inherited from defaults. A gas limit derived from simulation plus headroom, a price ceiling above which the order is not sent at all, and a locally tracked nonce so a replacement targets the intended slot instead of racing a pending transaction.",
+  "invariants": [
+    "Every reported result is net of the gas charged to its own fills.",
+    "Gas cost is taken from the mined receipt, never from a pre-trade estimate."
+  ],
+  "preconditions": [
+    "Each transaction is linked to the strategy level that produced it before it is broadcast."
+  ],
+  "postconditions": [
+    "The sum of per-level gas charges equals total gas spent by the account over the same interval."
+  ],
+  "failure_modes": [
+    "Estimate accounting: booking predicted gas instead of receipt gas understates cost on every priority-fee spike and hides a strategy that has already gone negative.",
+    "Nonce collision: two orders broadcast under the same nonce leave one replaced and one mined, so a single opened position is recorded twice and the book drifts from the chain.",
+    "Sub-gas edge: a level whose expected profit is smaller than round-trip gas is a guaranteed loss that a gross report renders as a winning fill."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Primitives"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "GridLadder",
+      "PositionSizing"
+    ]
+  }
+}

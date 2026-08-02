@@ -1,0 +1,39 @@
+{
+  "handle": "CopyTradeRelay",
+  "gloss": "Mirror a source trader's direction with independently sized local positions.",
+  "mechanism": "A watcher subscribes to the source account's fills and emits a normalized intent carrying market, side, and the source's fraction of its own equity, never a raw quantity. The follower resolves that intent locally: symbol mapping translates the source venue's instrument into the local one, and {{position_sizing}} converts direction into quantity from the follower's own equity and risk budget, so a whale's entry and a small account's produce the same exposure percentage. Fills are keyed by source order id, so partial fills and amendments update one local position instead of opening several. Because the copy always lands after the source, the relay must price that delay explicitly: reject intents older than a staleness bound, and refuse fills worse than the source's price by more than a fixed band.",
+  "invariants": [
+    "Follower notional per trade derives from follower equity alone and never from the source's order size.",
+    "Each source order id maps to at most one open follower position."
+  ],
+  "preconditions": [
+    "Source fills are observable with a bounded, measurable delay.",
+    "Every source instrument has an explicit local mapping, or the intent is dropped rather than guessed."
+  ],
+  "postconditions": [
+    "Follower exposure per symbol stays inside the local risk cap regardless of source leverage.",
+    "A halted relay leaves open follower positions under local exit rules rather than orphaned."
+  ],
+  "failure_modes": [
+    "Latency adverse selection: the source fills on a fast quote and the copy lands into the move it caused, so the follower systematically buys the source's slippage and bleeds even while the source profits.",
+    "Size passthrough: copying raw quantity instead of direction puts an account holding a fraction of the source's equity into unpayable leverage, and the first adverse tick liquidates it.",
+    "Regime change with no kill switch: the source rotates into an untracked strategy or an illiquid instrument and the relay keeps mirroring, turning a vetted edge into unmonitored exposure."
+  ],
+  "dependencies": {
+    "references": {
+      "position_sizing": "PositionSizing"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Mind",
+      "Strategy"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "DrawdownStop"
+    ]
+  }
+}

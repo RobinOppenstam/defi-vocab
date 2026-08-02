@@ -1,0 +1,33 @@
+{
+  "handle": "DecimalNormalization",
+  "gloss": "Lift every amount to one scale before any cross-token arithmetic.",
+  "mechanism": "On-chain amounts are unscaled integers whose meaning lives entirely in a per-token decimals value: six for USDC, nine for TAO, eighteen for most ERC-20s, and eight for many price feeds. Any expression mixing two tokens, or a token and a price, must lift every operand to one internal scale by multiplying by ten raised to the exponent difference, and only then multiply, divide, or compare. Scaling precedes division and never follows it, because integer division truncates and the discarded remainder cannot be recovered by a later multiply. The scale of an intermediate is part of its type even though the compiler does not track it: a value that leaves a helper without its exponent recorded is indistinguishable from one at any other scale, and adding the two produces a number that is wrong by orders of magnitude with no revert.",
+  "invariants": [
+    "Both operands of any cross-token multiplication or comparison carry the same exponent.",
+    "Scaling multiplication is applied before the division it accompanies, never after."
+  ],
+  "preconditions": [
+    "The decimals value of each token and each price feed is read from the source, not assumed."
+  ],
+  "postconditions": [
+    "Results are converted back to the destination token's native scale exactly once, at the boundary."
+  ],
+  "failure_modes": [
+    "Feed exponent mismatch: multiplying an eight-decimal price by an eighteen-decimal amount yields a value off by ten orders of magnitude, which a collateral check reads as a solvent position.",
+    "Truncation to zero: dividing before scaling on a six-decimal token rounds small deposits to zero shares while the transfer still succeeds, so the funds are kept and nothing is credited.",
+    "Assumed eighteen: hardcoding the common case misprices every token that deviates, and the error stays invisible in a test suite that only ever mocks eighteen-decimal assets."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Primitives"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "TokenBehaviorProbe",
+      "OracleAggregation"
+    ]
+  }
+}

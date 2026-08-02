@@ -1,0 +1,38 @@
+{
+  "handle": "MultiHopRoute",
+  "gloss": "Execute a swap across chained pools under one bound on the final output.",
+  "mechanism": "A router encodes the path as an ordered list of pools and executes legs in sequence, feeding each leg's exact output into the next leg's input. Quoting runs the same curve math over the whole path in one read, so the quote compounds per-leg fee drag and per-leg depth: net output is the composition of the leg functions, not a sum of independent quotes. Route selection compares candidate paths by output net of fees and gas, then commits the winner as a single atomic call. Enforcement belongs at the path boundary, where one {{slippage_bound}} on the terminal token, checked after the last leg settles, dominates per-leg checks because intermediate balances are transient and never held by the caller. The router custodies intermediate tokens for the duration of the transaction and sweeps them to zero before returning.",
+  "invariants": [
+    "The terminal output amount is at least the minimum derived from the whole-path quote.",
+    "The router holds zero balance of every intermediate token once the transaction returns."
+  ],
+  "preconditions": [
+    "Every pool on the path is quoted against the same block state used to select the route.",
+    "Each adjacent pool pair shares exactly one token, forming a connected path from input to output."
+  ],
+  "postconditions": [
+    "The caller is credited only the terminal output token, never an intermediate one."
+  ],
+  "failure_modes": [
+    "Per-leg guarding: bounding each intermediate output independently lets a sandwich on one leg pass its local check while the terminal amount lands far under the quoted value.",
+    "Stale composite quote: deriving the minimum from reserves read blocks earlier prices the path against liquidity that no longer exists, so the route either reverts on every retry or clears at a bound that protects nothing.",
+    "Dust residue: an intermediate token left in the router after execution is claimable by the next caller, who sweeps it as free input."
+  ],
+  "dependencies": {
+    "references": {
+      "slippage_bound": "SlippageBound"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Society",
+      "Protocols"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "GuardedSwap"
+    ]
+  }
+}
