@@ -21,7 +21,7 @@
   ],
   "dependencies": {
     "references": {
-      "delegated_stake": "DelegatedStake"
+      "delegated_stake": "sema:DelegatedStake#mh:SHA-256:20a1e64d4368d11af9ecabe8cb35b200f42b56be06040e3ec93a76aff9e0e4da"
     }
   },
   "_meta": {

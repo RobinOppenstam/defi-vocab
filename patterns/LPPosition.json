@@ -19,7 +19,7 @@
   ],
   "dependencies": {
     "references": {
-      "constant_product_pool": "ConstantProductPool"
+      "constant_product_pool": "sema:ConstantProductPool#mh:SHA-256:016c4a1f974bf0b194af241cf0271af6ae307f8dcb7285b94ac3e45962e76c60"
     }
   },
   "_meta": {

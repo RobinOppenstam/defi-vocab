@@ -20,7 +20,7 @@
   ],
   "dependencies": {
     "references": {
-      "slippage_bound": "SlippageBound"
+      "slippage_bound": "sema:SlippageBound#mh:SHA-256:62e2ad61a15089792292234396de6e3d27402066d0bde81a250a97adbeb1c10b"
     }
   },
   "_meta": {

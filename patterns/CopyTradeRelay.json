@@ -21,7 +21,7 @@
   ],
   "dependencies": {
     "references": {
-      "position_sizing": "PositionSizing"
+      "position_sizing": "sema:PositionSizing#mh:SHA-256:7917d7ed8f9f80b18808cdff918c472f7e49fc892a7835b36a53c465eb40d9d6"
     }
   },
   "_meta": {

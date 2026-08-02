@@ -21,7 +21,7 @@
   ],
   "dependencies": {
     "references": {
-      "bridge_settlement": "BridgeSettlement"
+      "bridge_settlement": "sema:BridgeSettlement#mh:SHA-256:d2baeed7ca8229ad254ad272d22334992d2520232d342dd4d16a874bf1e9b382"
     }
   },
   "_meta": {
