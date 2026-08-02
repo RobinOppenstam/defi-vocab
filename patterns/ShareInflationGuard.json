@@ -1,0 +1,33 @@
+{
+  "handle": "ShareInflationGuard",
+  "gloss": "Stop first-depositor share-price poisoning in pooled vaults",
+  "mechanism": "Pooled vaults price shares as assets divided by supply, and an attacker who is first in can mint one wei of shares, donate assets directly to the vault, and inflate the share price so later depositors round down to zero shares. The guard closes the empty-vault window: mint an initial dead-shares allotment to a burn address, enforce a minimum first deposit, and price deposits off internal accounting rather than raw token balances so donations cannot move the exchange rate.",
+  "invariants": [
+    "Share price cannot be moved by direct token transfers to the vault",
+    "No depositor can receive zero shares for a nonzero deposit"
+  ],
+  "preconditions": [
+    "Vault tracks assets via internal accounting, not raw balanceOf"
+  ],
+  "postconditions": [
+    "First and later depositors face the same effective share price"
+  ],
+  "failure_modes": [
+    "Dead shares sized too small relative to asset decimals, leaving the attack profitable",
+    "Internal accounting bypassed by a fee or rebase path that reads raw balances",
+    "Guard applied at deposit but not at mint/redeem asymmetrically"
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "ConstantProductPool",
+      "FlashLoanGuard"
+    ]
+  }
+}

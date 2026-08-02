@@ -1,0 +1,37 @@
+{
+  "handle": "TokenBehaviorProbe",
+  "gloss": "Verify a token's actual transfer semantics before trusting its accounting",
+  "mechanism": "ERC20 is a convention, not a guarantee: tokens take fees on transfer, rebase balances, return false instead of reverting, or omit return values entirely. Before a token enters any accounting path, probe it: execute a small round-trip transfer and compare received amount against sent, check return-value shape, and flag rebasing by observing balance drift over time. Route the findings into policy \u2014 fee-on-transfer tokens need received-amount accounting after {{token_approval}}, rebasing tokens are excluded from share-based pools, and non-standard returns get wrapped calls. Trust is per-token and earned, never assumed from the interface.",
+  "dependencies": {
+    "references": {
+      "token_approval": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0"
+    }
+  },
+  "invariants": [
+    "No token enters accounting paths without a recorded behavior profile",
+    "Accounting uses received amounts, never assumed transfer amounts, for flagged tokens"
+  ],
+  "preconditions": [
+    "A probe amount of the token and a scratch address are available"
+  ],
+  "postconditions": [
+    "Token classified: standard, fee-on-transfer, rebasing, or non-standard"
+  ],
+  "failure_modes": [
+    "Probe passing at deploy while the token's fee switch activates later",
+    "Rebasing missed because the probe window was shorter than the rebase period",
+    "Classification cached forever for upgradeable token contracts"
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Verification"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "ShareInflationGuard"
+    ]
+  }
+}

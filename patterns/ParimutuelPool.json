@@ -1,0 +1,37 @@
+{
+  "handle": "ParimutuelPool",
+  "gloss": "Pool-based betting where winners split the losing side pro rata",
+  "mechanism": "Stakes on each outcome accumulate in per-outcome pools; odds are implied by the pool ratio rather than quoted by a bookmaker, so the market cannot be arbitraged against the house \u2014 participants trade against each other. At resolution an {{oracle_freshness}}-validated feed settles the outcome, the protocol takes its fee from the losing pool, and winners withdraw their stake plus a pro-rata share of what remains. Claims are pull-based so settlement cost stays constant regardless of participant count.",
+  "dependencies": {
+    "references": {
+      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18"
+    }
+  },
+  "invariants": [
+    "Total payouts never exceed total stakes minus protocol fee",
+    "Odds are implied by pool balances, never quoted against house inventory"
+  ],
+  "preconditions": [
+    "Resolution source and time are fixed before betting opens"
+  ],
+  "postconditions": [
+    "Losing pool distributed pro rata to winners, fee accounted"
+  ],
+  "failure_modes": [
+    "Resolution oracle disputed or stale exactly at settlement time",
+    "Late large stakes distorting implied odds moments before close",
+    "Push outcomes (ties) unhandled, locking both pools"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "ConstantProductPool"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "handle": "KinkedInterestModel",
+  "gloss": "Utilization-driven interest curve with a jump rate above the kink",
+  "mechanism": "Borrow rate follows pool utilization along two slopes: a gentle multiplier up to the kink (the target utilization), then a steep jump multiplier beyond it. Below the kink the market prices credit cheaply; above it the rate climbs fast enough that borrowers repay or suppliers deposit, pulling utilization back toward target and protecting the reserve of withdrawable liquidity. Supply rate is the borrow rate net of the reserve factor, scaled by utilization, accrued per block.",
+  "invariants": [
+    "Borrow rate is monotone non-decreasing in utilization",
+    "The slope above the kink strictly exceeds the slope below it"
+  ],
+  "preconditions": [
+    "Utilization is computed from current borrows and cash"
+  ],
+  "postconditions": [
+    "Rates push utilization back toward the kink from either side"
+  ],
+  "failure_modes": [
+    "Kink set so high that the pool routinely runs illiquid before the jump engages",
+    "Jump rate mispriced against realistic borrow demand, making 100% utilization sticky",
+    "Interest accrued lazily, letting stale rates gate borrow and redeem decisions"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "HealthFactor",
+      "LiquidationBuffer"
+    ]
+  }
+}
