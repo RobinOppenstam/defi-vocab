@@ -1,0 +1,38 @@
+{
+  "handle": "DelegatedStake",
+  "gloss": "Stake through a validator or subnet with activation and unbonding delays",
+  "mechanism": "Capital is delegated to an operator \u2014 validator, subnet, staking pool \u2014 after {{token_approval}} grants the staking contract its pull. The stake does not earn immediately: activation waits for an epoch boundary, and exit passes through an unbonding period during which capital earns nothing and cannot move. Rewards accrue to the delegation position and compound or stream per protocol rules; slashing, where present, reaches the delegated principal. The delays are the design: they price liquidity against yield and make validator sets stable enough to secure consensus.",
+  "dependencies": {
+    "references": {
+      "token_approval": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0"
+    }
+  },
+  "invariants": [
+    "Stake earns only between activation and unbonding start",
+    "Exit liquidity is bounded by the unbonding schedule, never instant"
+  ],
+  "preconditions": [
+    "Operator/subnet chosen; delegation contract trusted with the stake"
+  ],
+  "postconditions": [
+    "Position tracked with activation epoch, rewards, and exit schedule"
+  ],
+  "failure_modes": [
+    "Treating staked balance as liquid in downstream accounting",
+    "Delegating to an operator whose commission or slashing history was never checked",
+    "Unbonding queue congestion at exactly the moment everyone wants out"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "BridgeSettlement",
+      "KinkedInterestModel"
+    ]
+  }
+}

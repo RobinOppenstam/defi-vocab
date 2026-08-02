@@ -1,0 +1,33 @@
+{
+  "handle": "PositionSizing",
+  "gloss": "Size every entry from risk budget and distance to invalidation",
+  "mechanism": "Size is the output of a formula, never a feeling: risk budget per trade (a fixed fraction of capital) divided by the distance between entry and the invalidation level gives the position size that loses exactly the budget if the thesis fails. Weighted schemes extend this across a structure \u2014 heavier allocations where edge is strongest, as in a grid weighted toward the floor \u2014 but the invariant holds everywhere: the worst planned outcome of any single position is a survivable, pre-decided number.",
+  "invariants": [
+    "Planned loss per position never exceeds the per-trade risk budget",
+    "Size derives from invalidation distance, not from conviction"
+  ],
+  "preconditions": [
+    "Capital, risk fraction, and invalidation level are defined"
+  ],
+  "postconditions": [
+    "Position sized so budget and invalidation agree"
+  ],
+  "failure_modes": [
+    "Correlated positions each within budget but identical in exposure",
+    "Sizing from leverage available instead of loss tolerable",
+    "Recomputing size mid-trade to justify adding to a loser"
+  ],
+  "_meta": {
+    "path": [
+      "Mind",
+      "Strategy"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "GridLadder",
+      "DrawdownStop"
+    ]
+  }
+}

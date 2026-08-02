@@ -1,0 +1,33 @@
+{
+  "handle": "KeeperRole",
+  "gloss": "Permissionless agents paid to perform the protocol's time-critical chores",
+  "mechanism": "Protocols need actions nobody is contractually obliged to take: trigger liquidations, resolve markets, poke interest accrual, execute matured intents. The keeper role makes these permissionless and paid \u2014 anyone may call the function, the caller earns a bounty, and competition among keepers converts 'someone should do this' into 'someone profits from doing this first'. Design centers on incentive sufficiency: the bounty must cover gas in the worst case, or the chore silently stops during exactly the volatile moments it exists for.",
+  "invariants": [
+    "Every time-critical action is callable permissionlessly",
+    "Keeper compensation covers execution cost under stress conditions"
+  ],
+  "preconditions": [
+    "Actions are safe to execute by untrusted callers at any valid time"
+  ],
+  "postconditions": [
+    "Protocol liveness holds without privileged operators"
+  ],
+  "failure_modes": [
+    "Bounty fixed in a token that crashes with the market it should protect",
+    "A single keeper operator quietly becoming a liveness single point of failure",
+    "Keeper-callable function with state assumptions an adversarial caller can violate"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Roles"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "CollateralLiquidation",
+      "ParimutuelPool"
+    ]
+  }
+}

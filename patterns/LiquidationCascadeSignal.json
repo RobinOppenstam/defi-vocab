@@ -1,0 +1,33 @@
+{
+  "handle": "LiquidationCascadeSignal",
+  "gloss": "Read forced liquidations as information about crowd positioning",
+  "mechanism": "Forced liquidations are involuntary trades: they reveal where leverage was crowded and execute at any price, driving the very moves that trigger the next tier of liquidations. Streaming liquidation events \u2014 sizes, sides, clustering \u2014 turns this mechanism into a signal: a burst of large same-side liquidations marks capitulation zones and likely wick extremes, while quiet tape means positioning is balanced. The signal is contrarian by construction: forced sellers exhaust themselves, and the cascade's end, not its middle, is the actionable moment.",
+  "invariants": [
+    "Only forced (liquidation) flow feeds the signal, never voluntary volume",
+    "Signal strength scales with clustering in time and side, not single events"
+  ],
+  "preconditions": [
+    "A liquidation event stream with size and side is available"
+  ],
+  "postconditions": [
+    "Cascade zones flagged with side, magnitude, and exhaustion state"
+  ],
+  "failure_modes": [
+    "Acting mid-cascade because the burst looked finished one tier early",
+    "Venue-local stream mistaken for market-wide positioning",
+    "Signal inverted in thin markets where one whale is the whole tape"
+  ],
+  "_meta": {
+    "path": [
+      "Mind",
+      "Inference"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "CollateralLiquidation",
+      "DrawdownStop"
+    ]
+  }
+}

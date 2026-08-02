@@ -1,0 +1,33 @@
+{
+  "handle": "ReentrancyLock",
+  "gloss": "One mutation per call stack: lock state-changing entrypoints against re-entry",
+  "mechanism": "Any external call \u2014 token transfer, hook, callback \u2014 hands execution to code that may call back in before state settles. The lock takes a mutex at every state-changing entrypoint and releases it when the call stack unwinds, so a re-entering caller meets a closed door instead of stale accounting. The subtler discipline is checks-effects-interactions: write state before making external calls, so even paths the lock does not cover cannot observe the contract mid-mutation. Cross-contract variants re-enter through a second service sharing the same accounting \u2014 the lock must cover the accounting boundary, not just one contract.",
+  "invariants": [
+    "No state-changing entrypoint can be entered twice in one call stack",
+    "State is written before external calls in every mutation path"
+  ],
+  "preconditions": [
+    "All state-changing entrypoints share the lock or the accounting boundary"
+  ],
+  "postconditions": [
+    "Re-entrant calls revert; accounting observed only at rest"
+  ],
+  "failure_modes": [
+    "View functions leaking mid-mutation state to integrators during a locked call",
+    "Cross-service reentrancy through a shared ledger the per-contract lock does not cover",
+    "Lock added to deposits but not to the reward-claim path"
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "FlashLoanGuard",
+      "ShareInflationGuard"
+    ]
+  }
+}

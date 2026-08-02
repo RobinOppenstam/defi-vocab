@@ -1,0 +1,33 @@
+{
+  "handle": "MicropaymentGate",
+  "gloss": "Pay-per-call API access settled on-chain instead of API keys",
+  "mechanism": "A resource server answers unauthenticated requests with a payment challenge (HTTP 402): price, asset, and destination. The client \u2014 typically an autonomous agent \u2014 signs a stablecoin payment authorization, retries the request with the payment attached, and the server verifies settlement on-chain before serving the response. No accounts, no API keys, no subscription state: identity is the paying address, and access control collapses into payment verification. Price per call bounds abuse the way rate limits otherwise would.",
+  "invariants": [
+    "No response is served before its payment verifies on-chain",
+    "Each payment authorization is single-use and bound to the request"
+  ],
+  "preconditions": [
+    "Client can sign payments in the accepted asset and chain"
+  ],
+  "postconditions": [
+    "Request served; payment settled and attributable"
+  ],
+  "failure_modes": [
+    "Replayed payment authorizations accepted for fresh requests",
+    "Settlement latency turning every call into a multi-second round trip",
+    "Price static while the underlying asset moves, silently repricing the API"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Protocols"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "BridgeSettlement",
+      "TokenBehaviorProbe"
+    ]
+  }
+}
