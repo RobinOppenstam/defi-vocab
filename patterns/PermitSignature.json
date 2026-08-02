@@ -1,0 +1,38 @@
+{
+  "handle": "PermitSignature",
+  "gloss": "Approval as a signed message, so approve and act settle in one transaction.",
+  "mechanism": "EIP-2612 replaces the on-chain {{token_approval}} transaction with an off-chain signature: the holder signs an EIP-712 typed struct binding owner, spender, value, a per-owner nonce, and a deadline to the token's domain separator. Any party may submit that signature to permit(), which recovers the signer, checks nonce and deadline, increments the nonce, and writes the allowance, after which the same transaction performs the transferFrom. Approve-and-act collapses into one call, so a freshly funded wallet never spends gas on a standalone approval and no dangling allowance survives the action. EIP-3009 generalizes this to transferWithAuthorization, moving value directly under a random nonce rather than a sequential one. The nonce makes each signature single-use; the deadline bounds how long a leaked signature stays live.",
+  "invariants": [
+    "A permit signature is accepted at most once: the stored nonce for the owner strictly increases on each successful permit().",
+    "A permit whose deadline precedes block.timestamp is rejected and mutates no allowance."
+  ],
+  "preconditions": [
+    "The token implements EIP-2612 and exposes a domain separator bound to its own address and the live chain id.",
+    "The signing interface can render the spender, value, and deadline fields being signed."
+  ],
+  "postconditions": [
+    "After the combined transaction the spender's remaining allowance is zero or the explicit residual the caller intended, and the owner's nonce has advanced."
+  ],
+  "failure_modes": [
+    "Blind-signing allowance theft: a phishing site presents an opaque typed-data blob, the user signs a permit for the maximum uint256 to an attacker contract, and the balance is drained without the victim ever sending a transaction or seeing an approval prompt.",
+    "Cross-chain signature replay: a token that caches its domain separator at deploy time and omits a live chain-id check lets a signature harvested on one fork be replayed on another, granting the same allowance twice.",
+    "Permit front-running grief: an observer lifts the signature from the mempool and submits permit() alone, so the victim's bundled call reverts on the now-consumed nonce, bricking any contract that invokes permit unconditionally instead of tolerating a prior success."
+  ],
+  "dependencies": {
+    "references": {
+      "token_approval": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Society",
+      "Protocols"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "MicropaymentGate"
+    ]
+  }
+}

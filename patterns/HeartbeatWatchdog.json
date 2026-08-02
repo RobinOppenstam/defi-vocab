@@ -1,0 +1,35 @@
+{
+  "handle": "HeartbeatWatchdog",
+  "gloss": "Independent watchdog turns silent stalls into alerts and forced flattening",
+  "mechanism": "A process that crashes is recoverable; a process that stops working while its supervisor still reports it running is not, because the positions it opened keep living without management. Each component, including data ingestion, the signal loop, and the order router, emits a heartbeat carrying its identity, a monotonic counter, and the timestamp of its last completed work unit rather than mere proof that a thread is scheduled. An independent watchdog holds a per-component deadline derived from that component's expected cycle time and escalates on expiry: alert first, then, after a grace period sized to absorb one supervised restart, invoke the flatten-or-pause path with the same authority a human operator would use. The watchdog runs as a separate process on a separate host and network path, so whatever silences the strategy cannot also silence its observer.",
+  "invariants": [
+    "Every registered component has a deadline strictly greater than its expected cycle time, and each expired deadline produces a durable escalation record.",
+    "The watchdog shares no process, host, or credential-store failure domain with any component it monitors."
+  ],
+  "preconditions": [
+    "Each long-running component registers an identity and expected cycle time with the watchdog before it may open positions.",
+    "The watchdog holds its own authorization path to cancel working orders and flatten or pause, independent of the components' keys."
+  ],
+  "postconditions": [
+    "A component silent past its grace period leaves no working orders and no unmanaged exposure attributable to it.",
+    "Every escalation is recorded with component identity, last heartbeat timestamp, and the action taken."
+  ],
+  "failure_modes": [
+    "Liveness without progress: a timer thread keeps emitting heartbeats while the strategy loop is deadlocked, so the watchdog sees health while orders go unmanaged; the beat must carry work progress, not a pulse.",
+    "Shared failure domain: the watchdog runs on the host that died, nothing observes the outage, and the first external signal is a margin call.",
+    "Escalation without authority: the watchdog can alert but holds read-only credentials, so a stall degrades into a paging event that waits on a human at the least convenient hour while exposure drifts."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "KeeperRole",
+      "EmergencyPause"
+    ]
+  }
+}

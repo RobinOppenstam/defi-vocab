@@ -1,0 +1,35 @@
+{
+  "handle": "StreamResilience",
+  "gloss": "Detect, reconnect, and backfill feed gaps so consumers see one sequence",
+  "mechanism": "Websocket feeds fail open: the socket stays established while the server stops sending, making absence of data indistinguishable from a quiet market. The pattern makes liveness explicit. A heartbeat timer marks the feed dead when no message or server ping arrives within a timeout scaled to the feed's expected message rate, and the connection is torn down rather than trusted. Reconnection uses exponential backoff with jitter and a ceiling, so a provider outage does not become a self-inflicted request flood. On reconnect the consumer does not resume blind: it records the last applied sequence number, fetches the disconnected interval over REST, replays it in order, and drops duplicates by sequence before live delivery resumes. Sequence gaps seen mid-stream take the same backfill path, and consumers are told the feed is degraded until the gap closes.",
+  "invariants": [
+    "Applied messages carry strictly increasing per-stream sequence numbers; any gap is either backfilled or the stream is marked degraded.",
+    "Whenever a stream reports healthy, the elapsed time since its last received message or heartbeat is below the configured timeout."
+  ],
+  "preconditions": [
+    "The feed exposes per-message sequence numbers or monotonic timestamps plus a REST endpoint covering the same history.",
+    "Consumers can accept a degraded status and suspend decisions rather than requiring uninterrupted data to function."
+  ],
+  "postconditions": [
+    "After a reconnect, the consumer's view contains every event from the disconnected interval exactly once and in order.",
+    "No position-changing decision is taken while the stream it depends on is in degraded state."
+  ],
+  "failure_modes": [
+    "Silent-gap trading: the socket remains open but delivery has stopped, and without heartbeats the strategy keeps quoting against a frozen order book, accumulating fills at prices that no longer exist.",
+    "Backfill overlap duplication: replayed REST events are applied without sequence dedup, double-counting fills or volume and corrupting position state more insidiously than the missing updates would have.",
+    "Reconnect storm: fixed-interval retries without jitter across many workers hammer the endpoint after an outage, earn an address ban, and stretch a brief interruption into a long blackout."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Primitives"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "LiquidationCascadeSignal",
+      "RpcRedundancy"
+    ]
+  }
+}

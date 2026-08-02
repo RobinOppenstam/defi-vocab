@@ -1,0 +1,38 @@
+{
+  "handle": "BondingCurve",
+  "gloss": "Deterministic price-supply function as market maker until AMM graduation.",
+  "mechanism": "A bonding curve replaces the counterparty with a function: price is a closed-form map from circulating supply, so buys mint new supply and climb the curve while sells burn supply and slide back down it. The contract custodies the reserve paid in, and each trade's cost is the definite integral of the curve between old and new supply, which makes quotes exact and order splitting pointless, since there is no book depth to consume, only a position on the curve. Launch platforms use this for permissionless issuance with no seed capital, no LP, and no negotiated opening price. At a graduation threshold the accumulated reserve and a fixed token allocation seed a {{constant_product_pool}} whose LP tokens are burned, converting a one-sided curve into a two-sided market. Curve steepness decides how much supply the earliest buyers capture.",
+  "invariants": [
+    "Reserve held by the curve equals the integral of the price function from zero to current supply, less fees already withdrawn.",
+    "The sell quote at a given supply equals the buy quote at that supply net of fees, so a round trip within one block cannot be profitable."
+  ],
+  "preconditions": [
+    "Curve parameters and the graduation threshold are fixed at deploy time and are not owner-mutable.",
+    "Token supply changes only through the curve's mint and burn paths."
+  ],
+  "postconditions": [
+    "On graduation the entire reserve migrates into the AMM pool and the curve is permanently closed to further mints."
+  ],
+  "failure_modes": [
+    "Deploy-block sniping: bots watching the factory buy the first blocks at near-zero supply, capture the steepest segment of the curve, and distribute into organic demand; the deterministic schedule makes the profit calculable in advance rather than merely likely.",
+    "Graduation front-run: the transaction crossing the threshold is observable, so searchers buy the final curve units and sell into the freshly seeded pool at the exact moment its depth is thinnest.",
+    "Mutable-curve rug: an upgradeable curve or an owner path to the reserve lets the deployer change the integral underneath holders, so the invariant every buyer priced against silently stops holding."
+  ],
+  "dependencies": {
+    "references": {
+      "constant_product_pool": "sema:ConstantProductPool#mh:SHA-256:016c4a1f974bf0b194af241cf0271af6ae307f8dcb7285b94ac3e45962e76c60"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "ShareInflationGuard"
+    ]
+  }
+}

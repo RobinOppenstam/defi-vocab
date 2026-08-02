@@ -1,0 +1,119 @@
+{
+  "handle": "EventLogIndexing",
+  "gloss": "Reorg-aware local index of contract logs ordered by block, tx, and log index",
+  "mechanism": "Contract events are a protocol's only durable narrative, but the log query interface is a pull API with no memory. An indexer walks explicit block ranges, writes each log keyed by the triple of block number, transaction index, and log index that defines the chain's total order, and advances a persisted cursor only after the range is durably committed, so a restart resumes from the last committed position instead of from latest. Two reorg policies are available: index only up to head minus the finality depth and accept the lag, or index at the head while storing the block hash on every row so a parent-hash mismatch triggers rollback of orphaned rows before re-indexing. Writes are idempotent on the ordering triple, which makes retries and overlapping rescans safe. Range width adapts to provider result caps by splitting on cap errors rather than dropping the tail.",
+  "data_schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "IndexedLogRow",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "block_number",
+      "block_hash",
+      "tx_index",
+      "tx_hash",
+      "log_index",
+      "address",
+      "topics",
+      "data",
+      "cursor_id",
+      "finalized"
+    ],
+    "properties": {
+      "block_number": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Block containing the log; primary ordering key."
+      },
+      "block_hash": {
+        "type": "string",
+        "pattern": "^0x[0-9a-f]{64}$",
+        "description": "Canonical hash of the containing block, compared during reorg detection."
+      },
+      "tx_index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Position of the transaction within the block; secondary ordering key."
+      },
+      "tx_hash": {
+        "type": "string",
+        "pattern": "^0x[0-9a-f]{64}$",
+        "description": "Hash of the emitting transaction."
+      },
+      "log_index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Position of the log within the block; tertiary ordering key."
+      },
+      "address": {
+        "type": "string",
+        "pattern": "^0x[0-9a-f]{40}$",
+        "description": "Emitting contract address, lowercased."
+      },
+      "topics": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "items": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "description": "Event signature topic followed by indexed arguments."
+      },
+      "data": {
+        "type": "string",
+        "pattern": "^0x([0-9a-f]{2})*$",
+        "description": "ABI-encoded non-indexed event arguments."
+      },
+      "cursor_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Scan cursor identity, versioned with the address and topic filter set."
+      },
+      "cursor_block": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Highest block committed under this cursor when the row was written."
+      },
+      "finalized": {
+        "type": "boolean",
+        "description": "True once the block sits at or beyond the chain's configured finality depth."
+      },
+      "indexed_at": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Wall-clock time the row was committed locally."
+      }
+    }
+  },
+  "invariants": [
+    "Every stored row is unique on the tuple of block_number, tx_index, and log_index, so re-indexing a range produces no duplicates.",
+    "The persisted cursor never exceeds the highest block whose rows are committed, so no block between the cursor and the head is skipped."
+  ],
+  "preconditions": [
+    "The address and topic filter set is fixed before a scan begins and is versioned together with the cursor it advances.",
+    "The provider serves historical logs across the full range from the contract's deployment block to the current head."
+  ],
+  "postconditions": [
+    "Replaying stored rows in ordering-triple sequence reconstructs the same event stream a full node would observe.",
+    "After a reorg is handled, no row referencing an orphaned block hash remains queryable."
+  ],
+  "failure_modes": [
+    "Restart double-index: the cursor advances before the batch commits, or the process resumes from latest after a crash, leaving a hole or a replayed range that downstream accounting silently sums twice.",
+    "Orphan retention: rows written at the head are never revisited after a reorg, so a reverted fill stays in the ledger and reported position diverges permanently from chain state.",
+    "Silent range truncation: the provider caps results at a fixed count and returns a partial set without error, the indexer treats the short response as complete, and every remaining log in that range is skipped forever."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Data Structures"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "TradeLedger",
+      "BlockFinality"
+    ]
+  }
+}

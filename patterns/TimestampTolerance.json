@@ -1,0 +1,35 @@
+{
+  "handle": "TimestampTolerance",
+  "gloss": "Treat block.timestamp as a coarse clock with proposer-controlled skew",
+  "mechanism": "Block timestamps are asserted by the proposer, not measured. Consensus requires only monotonic increase over the parent and bounded drift against validators' view of wall clock, so a proposer can shift a timestamp by seconds in either direction at no cost and can select among adjacent slots when the payoff justifies it. The governing design rule is insensitivity: every branch whose outcome depends on time must carry a decision margin larger than the chain's tolerance. Deadlines measured in minutes, vesting cliffs measured in days, and interest accrued over hours are safe, because a few seconds changes nothing material. Sub-minute auction cutoffs, tie-breaking between competing actions in one block, and any use of the timestamp as entropy are unsafe: whoever chooses the number also chooses the winner.",
+  "invariants": [
+    "Every time-dependent branch has a decision margin of at least the chain's permitted timestamp drift plus one block interval.",
+    "No timestamp value, raw or hashed, is used as a randomness source or as a tie-breaker between competing actions."
+  ],
+  "preconditions": [
+    "The chain's permitted timestamp drift and typical block interval are known and recorded alongside the deployment configuration.",
+    "All time-sensitive parameters are expressed in absolute seconds and validated against that drift at configuration time."
+  ],
+  "postconditions": [
+    "Shifting any block timestamp anywhere within the chain's allowed drift leaves every protocol decision unchanged.",
+    "Time comparisons stay correct under irregular block production, including multi-second gaps and empty slots."
+  ],
+  "failure_modes": [
+    "Proposer-chosen cutoff: an auction closing within seconds lets the proposer backdate the closing block, admitting its own late bid while every competing bid is rejected as late.",
+    "Timestamp entropy: deriving a seed from block.timestamp hands the proposer a cheap grinding surface, and it retries candidate values until the draw favors its own position.",
+    "Interval-as-clock drift: computing elapsed time as block count times an assumed block time diverges from real time whenever the chain slows or speeds up, so vesting and reward accrual run at the wrong rate for the whole deviation."
+  ],
+  "_meta": {
+    "path": [
+      "Physics",
+      "Primitives"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "TxDeadline",
+      "TWAPWindow"
+    ]
+  }
+}

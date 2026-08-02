@@ -1,0 +1,39 @@
+{
+  "handle": "PortfolioExposureCap",
+  "gloss": "Aggregate caps above per-trade sizing, since correlated positions are one.",
+  "mechanism": "Per-trade {{position_sizing}} bounds the loss of one position under the assumption that positions fail independently. Correlation voids that assumption: ten separately sized longs across assets that co-move are one position wearing ten tickers, and the portfolio's true worst case is their sum rather than their maximum. The cap layer sits above sizing and tests each candidate entry against aggregate limits per asset, per correlation cluster or sector, and on total gross and net exposure, all computed from live marks rather than entry marks, so a position that doubles consumes twice the budget it was admitted with. An entry breaching any level is rejected or trimmed to the remaining headroom regardless of its individual expected value, and clusters are re-derived periodically because correlation regimes converge toward one under stress.",
+  "invariants": [
+    "Aggregate exposure per asset, per cluster, and in total stays at or below its configured cap when measured at current marks.",
+    "No order is submitted whose post-fill exposure would breach any active cap at any level."
+  ],
+  "preconditions": [
+    "Every open position maps to exactly one correlation cluster, and a cap is defined at each level of the hierarchy.",
+    "Live marks are available for all held assets at evaluation time."
+  ],
+  "postconditions": [
+    "Each accepted entry records the headroom it consumed at every cap level, and each rejection records the specific level that bound it."
+  ],
+  "failure_modes": [
+    "Correlation collapse: clusters calibrated in calm markets separate assets that in a drawdown move as one, so caps that looked diversified permitted a concentrated bet that only reveals itself when everything gaps the same direction.",
+    "Mark drift breach: caps checked only at entry let winners grow past their limit unchallenged, so the largest position at the moment of reversal is precisely the one nobody re-approved.",
+    "Headroom-driven allocation: the signal layer keeps finding entries in whichever cluster still has room, and the portfolio ends up allocated by remaining capacity rather than by edge, quietly inverting the ranking the strategy was built on."
+  ],
+  "dependencies": {
+    "references": {
+      "position_sizing": "sema:PositionSizing#mh:SHA-256:7917d7ed8f9f80b18808cdff918c472f7e49fc892a7835b36a53c465eb40d9d6"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Mind",
+      "Strategy"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "WalletIsolation",
+      "DrawdownStop"
+    ]
+  }
+}

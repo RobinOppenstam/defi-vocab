@@ -1,0 +1,35 @@
+{
+  "handle": "RpcRedundancy",
+  "gloss": "Read chain state through rotated, health-scored providers with pinned sequences",
+  "mechanism": "A single RPC endpoint is a correctness dependency, not merely an availability one: providers rate-limit, fall behind the head, serve reads from a lagging replica, and return stale nonces after a successful broadcast. The pattern maintains a provider pool with per-endpoint health scores derived from latency, error rate, and head-block lag measured against the pool maximum; requests route to the healthiest eligible endpoint, and demoted endpoints re-enter only after a probation window. Reads that gate money, such as account nonce, token balance, allowance, and position state, are cross-checked against a second independent provider, and disagreement blocks the action instead of picking a side. Within one logical transaction sequence a single provider is pinned, so nonce assignment, simulation, broadcast, and receipt polling all observe one replica's view.",
+  "invariants": [
+    "Every provider eligible for routing has a head-block lag measurement no older than one health interval; unmeasured endpoints are excluded.",
+    "All calls belonging to one nonce sequence are served by the pinned provider until the sequence completes or the pin is explicitly rotated."
+  ],
+  "preconditions": [
+    "At least two providers backed by different operators are configured for each chain the system touches.",
+    "Every read is classified as money-gating or advisory, so the cross-check is applied where a wrong value costs funds."
+  ],
+  "postconditions": [
+    "Any money-gating read used by a broadcast transaction was confirmed by two independent providers, or the transaction was not sent.",
+    "Failover preserves nonce continuity: no sequence resumes on a new endpoint without re-reading the pending nonce there."
+  ],
+  "failure_modes": [
+    "Stale-replica nonce reuse: after failover the new provider has not seen the pending transaction, returns the previous nonce, and the bot broadcasts a replacement that evicts its own order or reverts as a duplicate.",
+    "Correlated backend: two configured URLs resolve to the same upstream operator, so the cross-check agrees on an identical wrong value and the redundancy is purely decorative.",
+    "Silent rate-limit degradation: a throttled provider returns cached blocks or empty results instead of errors, health scoring based on HTTP status keeps it in rotation, and the strategy acts on a frozen view of chain state."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Primitives"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "OracleAggregation",
+      "StreamResilience"
+    ]
+  }
+}
