@@ -11,7 +11,7 @@
     "The watchdog holds its own authorization path to cancel working orders and flatten or pause, independent of the components' keys."
   ],
   "postconditions": [
-    "A component silent past its grace period leaves no working orders and no unmanaged exposure attributable to it.",
+    "A component silent past its grace period causes the declared recovery action to be durably attempted, with any working orders or residual exposure reported explicitly.",
     "Every escalation is recorded with component identity, last heartbeat timestamp, and the action taken."
   ],
   "failure_modes": [
@@ -34,7 +34,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Safety",
-  "sema_id": "sema:HeartbeatWatchdog#mh:SHA-256:a78fedd93dc4327a8b1f6dbf6d97c48b04031a849e5b7bafd62d6e45b0cfd9bb",
-  "sema_ref": "HeartbeatWatchdog#a78f",
-  "sema_stub": "a78f"
+  "sema_id": "sema:HeartbeatWatchdog#mh:SHA-256:2ba575f91cb9660dd3c04261260db3cf7cbc8a6da321586a3abbca81782ead10",
+  "sema_ref": "HeartbeatWatchdog#2ba5",
+  "sema_stub": "2ba5"
 }

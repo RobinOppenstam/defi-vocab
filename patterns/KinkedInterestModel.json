@@ -10,7 +10,7 @@
     "Utilization is computed from current borrows and cash"
   ],
   "postconditions": [
-    "Rates push utilization back toward the kink from either side"
+    "The reported borrow and supply rates equal the declared curve at the measured utilization and create the configured liquidity incentive"
   ],
   "failure_modes": [
     "Kink set so high that the pool routinely runs illiquid before the jump engages",
@@ -32,7 +32,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:KinkedInterestModel#mh:SHA-256:fd2b7ea3342c1d5c77bed98d0539d006d554f469c88999a5d73866c04bd8ea41",
-  "sema_ref": "KinkedInterestModel#fd2b",
-  "sema_stub": "fd2b"
+  "sema_id": "sema:KinkedInterestModel#mh:SHA-256:f16aae961e475986b84dddf079e24857d8e9bf09a289914aa2d913659aec28f1",
+  "sema_ref": "KinkedInterestModel#f16a",
+  "sema_stub": "f16a"
 }

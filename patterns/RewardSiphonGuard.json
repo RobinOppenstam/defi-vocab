@@ -21,7 +21,7 @@
   ],
   "dependencies": {
     "references": {
-      "delegated_stake": "sema:DelegatedStake#mh:SHA-256:20a1e64d4368d11af9ecabe8cb35b200f42b56be06040e3ec93a76aff9e0e4da"
+      "delegated_stake": "sema:DelegatedStake#mh:SHA-256:7ef01951c94aaa3c1c22cbf8cc40f1a162e32813243620530c36534e2400de77"
     }
   },
   "_meta": {
@@ -38,7 +38,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Safety",
-  "sema_id": "sema:RewardSiphonGuard#mh:SHA-256:75a64c2004c3dbd7613271db5498e332f2266595138f553d57d7a5f88800acd8",
-  "sema_ref": "RewardSiphonGuard#75a6",
-  "sema_stub": "75a6"
+  "sema_id": "sema:RewardSiphonGuard#mh:SHA-256:9dac073e332770940e2a9f2f3ff7719b7040130501820ccfb54b07c52f79e82a",
+  "sema_ref": "RewardSiphonGuard#9dac",
+  "sema_stub": "9dac"
 }

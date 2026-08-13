@@ -14,7 +14,7 @@
     "The peg assessment exposes observed price, redemption conditions, backing model, and deviation state so each consumer can apply its declared exposure policy."
   ],
   "failure_modes": [
-    "Reflexive death spiral: redemption mints the governance token, the mint depresses its price, the lower price weakens perceived backing, and supply and price collapse together within days, as roughly forty billion dollars of UST demonstrated.",
+    "Reflexive death spiral: redemption mints the governance token, the mint depresses its price, the lower price weakens perceived backing, and supply and price collapse together as redemptions accelerate.",
     "Redemption queue seizure: reserves exist but sit behind KYC, minimum sizes, and banking hours, so ordinary holders cannot arbitrage and the secondary price settles at a persistent discount that is the true price of trust while the issuer insists the peg is intact.",
     "Par-value contagion: a protocol that hardcodes the coin at 1.00 in its oracle keeps lending against it at full value straight through a depeg, converting another entity's solvency problem into its own bad debt."
   ],
@@ -33,7 +33,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:StablecoinPeg#mh:SHA-256:ee6f4b0e88c49b335087f2181fbceb7e12061e9d06307d2b3d7d4c30cff7e2f9",
-  "sema_ref": "StablecoinPeg#ee6f",
-  "sema_stub": "ee6f"
+  "sema_id": "sema:StablecoinPeg#mh:SHA-256:a7cd71a202c8d219130e52f15116a5f757aae3bd96bdd22c2ab94ec01d61f7e1",
+  "sema_ref": "StablecoinPeg#a7cd",
+  "sema_stub": "a7cd"
 }

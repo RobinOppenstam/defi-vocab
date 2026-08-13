@@ -11,7 +11,7 @@
     "A funding path from treasury to hot wallets exists that does not require the hot key to sign."
   ],
   "postconditions": [
-    "Compromise of one key exposes only that key's float and its scoped approvals.",
+    "Compromise of one key directly exposes only its current float and scoped capabilities; correlated infrastructure risks remain explicit.",
     "Per-wallet nonce sequences let strategies transact concurrently without head-of-line blocking."
   ],
   "failure_modes": [
@@ -34,7 +34,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Safety",
-  "sema_id": "sema:WalletIsolation#mh:SHA-256:93ed2202b77b892a11bfa62d0e5de0ea46bbaff9762a5e5c527429bc5926bc1f",
-  "sema_ref": "WalletIsolation#93ed",
-  "sema_stub": "93ed"
+  "sema_id": "sema:WalletIsolation#mh:SHA-256:8c07fcbcf70f3077b1821f9ca533d6ebaf3376379650413583d71102cdeef09e",
+  "sema_ref": "WalletIsolation#8c07",
+  "sema_stub": "8c07"
 }

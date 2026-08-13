@@ -4,7 +4,7 @@
   "mechanism": "Impact is the trade's own footprint on the curve, and it is computable before submission: for a {{constant_product_pool}} the executed average price against spot is a closed form in trade size over reserve depth, so the penalty grows superlinearly with the ratio of input to available liquidity and is known for an identified reserve state. The budget is a policy ceiling applied to the aggregate planned execution against that state, rejecting or resizing any order whose predicted impact exceeds a configured fraction of mid price. Children sharing a parent intent, venue, and liquidity window are evaluated together; splitting creates capacity only across independent venues or after a refreshed state shows that depth replenished. This is orthogonal to a bound on realized output, which fires at execution and also protects against other traders moving the state.",
   "invariants": [
     "No parent execution is submitted when the aggregate predicted impact of its children against the same liquidity state exceeds the configured ceiling.",
-    "Predicted impact is computed from reserves read in the same block as the submission decision."
+    "Predicted impact is bound to an explicitly identified reserve state and a declared freshness or execution-time revalidation policy."
   ],
   "preconditions": [
     "Pool reserves and the fee tier are readable before the order is built."
@@ -19,7 +19,7 @@
   ],
   "dependencies": {
     "references": {
-      "constant_product_pool": "sema:ConstantProductPool#mh:SHA-256:016c4a1f974bf0b194af241cf0271af6ae307f8dcb7285b94ac3e45962e76c60"
+      "constant_product_pool": "sema:ConstantProductPool#mh:SHA-256:e7bccefe48fcc842437c59e5144d938cab6821341a397a8302a7322881e743f3"
     }
   },
   "_meta": {
@@ -36,7 +36,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Safety",
-  "sema_id": "sema:PriceImpactBudget#mh:SHA-256:eca4c9b9bd5da9f973498b107b563352d2967f4a8b9d2523ee0c2fde98950268",
-  "sema_ref": "PriceImpactBudget#eca4",
-  "sema_stub": "eca4"
+  "sema_id": "sema:PriceImpactBudget#mh:SHA-256:ab9c19b6cc8c83ebfc073234c916456c245c3db9589a63bd12fed10bb257ba21",
+  "sema_ref": "PriceImpactBudget#ab9c",
+  "sema_stub": "ab9c"
 }

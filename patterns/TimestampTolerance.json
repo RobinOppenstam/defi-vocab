@@ -1,9 +1,9 @@
 {
   "handle": "TimestampTolerance",
   "gloss": "Treat block.timestamp as a coarse clock with proposer-controlled skew",
-  "mechanism": "Block timestamps are asserted by the proposer, not measured. Consensus requires only monotonic increase over the parent and bounded drift against validators' view of wall clock, so a proposer can shift a timestamp by seconds in either direction at no cost and can select among adjacent slots when the payoff justifies it. The governing design rule is insensitivity: every branch whose outcome depends on time must carry a decision margin larger than the chain's tolerance. Deadlines measured in minutes, vesting cliffs measured in days, and interest accrued over hours are safe, because a few seconds changes nothing material. Sub-minute auction cutoffs, tie-breaking between competing actions in one block, and any use of the timestamp as entropy are unsafe: whoever chooses the number also chooses the winner.",
+  "mechanism": "Block timestamps are asserted by the proposer, not measured. Consensus constrains them only through chain-specific monotonicity and drift rules, so economically sensitive branches must declare what happens at their boundary and tolerate the permitted timestamp choice. Coarse accrual and long phases are usually less sensitive, while auctions and deadlines acknowledge that one allowed timestamp can place a transaction on either side of a cutoff. Timestamp values are never randomness or tie-breakers: whoever influences the number must not thereby choose a winner outside an explicit boundary policy.",
   "invariants": [
-    "Every time-dependent branch has a decision margin of at least the chain's permitted timestamp drift plus one block interval.",
+    "Every economically sensitive time-dependent branch declares boundary semantics and a tolerance appropriate to the chain's timestamp drift.",
     "No timestamp value, raw or hashed, is used as a randomness source or as a tie-breaker between competing actions."
   ],
   "preconditions": [
@@ -11,7 +11,7 @@
     "All time-sensitive parameters are expressed in absolute seconds and validated against that drift at configuration time."
   ],
   "postconditions": [
-    "Shifting any block timestamp anywhere within the chain's allowed drift leaves every protocol decision unchanged.",
+    "Timestamp shifts within the allowed drift cannot create an undeclared economic advantage outside the branch's explicit boundary policy.",
     "Time comparisons stay correct under irregular block production, including multi-second gaps and empty slots."
   ],
   "failure_modes": [
@@ -34,7 +34,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Safety",
-  "sema_id": "sema:TimestampTolerance#mh:SHA-256:6ac45d1b39e3ac3f86f616a77c4fc57200490b5f14323972bb1e0b4d21c6737a",
-  "sema_ref": "TimestampTolerance#6ac4",
-  "sema_stub": "6ac4"
+  "sema_id": "sema:TimestampTolerance#mh:SHA-256:e2bb54e607b1efe4628f4fd07ef387215e2b06ebe88a1d72785708d84fce8a11",
+  "sema_ref": "TimestampTolerance#e2bb",
+  "sema_stub": "e2bb"
 }

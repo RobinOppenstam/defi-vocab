@@ -1,7 +1,7 @@
 {
   "handle": "TWAPExecution",
   "gloss": "Slice a large order over time so each fill stays inside its impact budget.",
-  "mechanism": "A parent order too large to fill at an acceptable price is decomposed into child slices released on a schedule, each sized so its expected footprint fits inside a {{price_impact_budget}} the venue can absorb and recover from before the next slice arrives. The realized average then converges on the interval's time-weighted mean rather than the marginal price at any instant, because impact is convex in size: many small clips cost far less than one block trade of the same total. A fixed cadence is legible, so slice timing and size are jittered within bounds; an observer who infers the schedule can buy ahead of each child and sell it back, turning the algorithm into a subsidy. Schedule length is the tradeoff dial, since stretching it lowers per-slice impact while lengthening exposure to directional drift across the interval.",
+  "mechanism": "A parent order too large to fill at an acceptable price is decomposed into child slices released on a schedule, each sized so its expected footprint fits inside a {{price_impact_budget}} the venue can absorb and recover from before the next slice arrives. The realized average is recorded against the interval's time-weighted mean as a benchmark, not guaranteed to converge to it: liquidity, fees, limits, and directional drift still determine fills. A fixed cadence is legible, so slice timing and size may be jittered within bounds; an observer who infers the schedule can buy ahead of each child and sell it back, turning the algorithm into a subsidy. Schedule length is the tradeoff dial, since stretching it lowers per-slice impact while lengthening exposure to directional drift across the interval.",
   "invariants": [
     "The sum of executed child slices never exceeds the parent order quantity.",
     "Each child slice's simulated impact is within the configured per-slice budget at submission time, or the slice is skipped rather than resized upward."
@@ -20,7 +20,7 @@
   ],
   "dependencies": {
     "references": {
-      "price_impact_budget": "sema:PriceImpactBudget#mh:SHA-256:eca4c9b9bd5da9f973498b107b563352d2967f4a8b9d2523ee0c2fde98950268"
+      "price_impact_budget": "sema:PriceImpactBudget#mh:SHA-256:ab9c19b6cc8c83ebfc073234c916456c245c3db9589a63bd12fed10bb257ba21"
     }
   },
   "_meta": {
@@ -38,7 +38,7 @@
   },
   "sema_layer": "Mind",
   "sema_category": "Strategy",
-  "sema_id": "sema:TWAPExecution#mh:SHA-256:9f972bc256f7e2d7e5a9ace4b9e67e0585d9d7944a0b52be2baf50c3509b1a82",
-  "sema_ref": "TWAPExecution#9f97",
-  "sema_stub": "9f97"
+  "sema_id": "sema:TWAPExecution#mh:SHA-256:b2315328fc5fa2866ed5768c148a7c324c3cea0c1f145f4a3df1e16cb6266001",
+  "sema_ref": "TWAPExecution#b231",
+  "sema_stub": "b231"
 }

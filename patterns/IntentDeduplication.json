@@ -11,7 +11,7 @@
     "The dedup store is durable across process restarts and shared by all replicas."
   ],
   "postconditions": [
-    "Retried webhooks, replayed messages, and double-fired signals produce exactly one order.",
+    "Retried webhooks, replayed messages, and double-fired signals produce at most one dispatched order; claimed-but-undispatched intents remain recoverably visible.",
     "Suppressed duplicates are recorded with their key and source for later reconciliation."
   ],
   "failure_modes": [
@@ -34,7 +34,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Safety",
-  "sema_id": "sema:IntentDeduplication#mh:SHA-256:4c9e7487d94e37f9516171b06f8225080d0afcc340882f0b703922d3b10d5353",
-  "sema_ref": "IntentDeduplication#4c9e",
-  "sema_stub": "4c9e"
+  "sema_id": "sema:IntentDeduplication#mh:SHA-256:7d0919d3f45069efd6b04fe8da8c3ebbcce8ea317660f5d39d4b0308458d45b6",
+  "sema_ref": "IntentDeduplication#7d09",
+  "sema_stub": "7d09"
 }

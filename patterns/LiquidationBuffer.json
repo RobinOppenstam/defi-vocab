@@ -7,7 +7,7 @@
     "Buffer consumption is monotone in price moves against the position and in accrued interest"
   ],
   "preconditions": [
-    "Borrow limit and liquidation threshold are separate parameters"
+    "Borrow limit, liquidation threshold, and the per-asset admission stress scenario are separate versioned parameters"
   ],
   "postconditions": [
     "Positions cannot be opened directly into the liquidation zone"
@@ -37,7 +37,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:LiquidationBuffer#mh:SHA-256:bfdcfb4ba936756d5cad47f77299eca69e6d6207b505d1e51414b7e8411085ce",
-  "sema_ref": "LiquidationBuffer#bfdc",
-  "sema_stub": "bfdc"
+  "sema_id": "sema:LiquidationBuffer#mh:SHA-256:190decb666088a3a821d30303268a312e6bfc311dca709736b29c55b37074d97",
+  "sema_ref": "LiquidationBuffer#190d",
+  "sema_stub": "190d"
 }

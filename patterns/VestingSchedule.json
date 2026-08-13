@@ -1,9 +1,9 @@
 {
   "handle": "VestingSchedule",
   "gloss": "Release allocated tokens on a cliff then linearly, enforced on-chain.",
-  "mechanism": "An allocation is parameterized by start, cliff duration, and total duration. Claimable equals the total multiplied by elapsed time past the cliff over the remaining term, floored at zero before the cliff and capped at the total after it, minus everything already withdrawn. The model is pull-based: the beneficiary calls claim and the contract recomputes from the block timestamp rather than trusting an off-chain calendar, so a missed claim forfeits nothing and a revocation only halts future accrual. Because the formula is a pure function of time, every schedule sums into a public unlock curve, and fully diluted supply minus circulating supply is the overhang the market prices in advance. Staggering start dates and accruing per second rather than per month turns a step function into a ramp.",
+  "mechanism": "An allocation is parameterized by start, cliff timestamp, end timestamp, and an explicit cumulative release function. Before the cliff, released is zero. At and after the cliff, the declared function states whether value accrued since start becomes immediately claimable or whether accrual begins at the cliff; at the end it is capped at the allocation. Claimable is cumulative released minus prior withdrawals. The model is pull-based: the beneficiary calls claim and the contract recomputes from block time rather than trusting an off-chain calendar, so a missed claim forfeits nothing and any revocation follows its separately declared policy. Because the formula is a pure function of time and recorded events, every schedule sums into a public unlock curve.",
   "invariants": [
-    "Cumulative tokens released never exceed the allocation multiplied by the elapsed fraction of the vesting term.",
+    "Cumulative tokens released equal the declared release function at the evaluation timestamp and never exceed the allocation.",
     "No tokens leave escrow before the cliff timestamp, regardless of caller or claim frequency."
   ],
   "preconditions": [
@@ -34,7 +34,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:VestingSchedule#mh:SHA-256:fb7ff40de845a90aba5d3b958799123b58567be44182412f8f9a39a75d91220b",
-  "sema_ref": "VestingSchedule#fb7f",
-  "sema_stub": "fb7f"
+  "sema_id": "sema:VestingSchedule#mh:SHA-256:ba7b130ae4bba5d6d70cb798ecbc5e38e962330b35a11e9ed760560752316d50",
+  "sema_ref": "VestingSchedule#ba7b",
+  "sema_stub": "ba7b"
 }

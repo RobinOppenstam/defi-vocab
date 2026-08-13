@@ -8,7 +8,7 @@
   ],
   "preconditions": [
     "Start price, decay curve, and reserve floor are fixed before the round opens.",
-    "At least one capitalized taker can observe the quote and transact each block."
+    "The current quote is publicly observable and the fill path remains callable throughout the round."
   ],
   "postconditions": [
     "The lot transfers to the first taker and the round closes at a recorded clearing price.",
@@ -34,7 +34,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:DutchAuction#mh:SHA-256:92bc8e3dbc294fba493aed8cfe5a7cd4cc5fc75e5e101e108fb504840654cf36",
-  "sema_ref": "DutchAuction#92bc",
-  "sema_stub": "92bc"
+  "sema_id": "sema:DutchAuction#mh:SHA-256:34c9932f33908ee87e318b33deb36f21b1569e654ec93097d109f9e25d5b442e",
+  "sema_ref": "DutchAuction#34c9",
+  "sema_stub": "34c9"
 }

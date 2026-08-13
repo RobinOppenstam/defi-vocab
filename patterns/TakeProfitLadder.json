@@ -1,10 +1,10 @@
 {
   "handle": "TakeProfitLadder",
   "gloss": "Sell fixed fractions at rising multiples so profit is realized on the way up",
-  "mechanism": "Instead of one exit decision, the position carries a ladder of standing intents: sell a fixed fraction (commonly half) each time price reaches the next multiple of entry. Early rungs de-risk the principal; later rungs keep exposure to the tail. Every rung executes through {{guarded_swap}} so fills are bounded, and each fill is recorded against its rung so the ladder cannot double-fire on the same crossing. The ladder is the inverse of a stop: it monetizes upside mechanically instead of guarding downside emotionally.",
+  "mechanism": "Instead of one exit decision, the position carries a ladder of standing intents: sell each configured fraction when price reaches its corresponding target. Early rungs de-risk the principal; later rungs keep exposure to the tail. Every rung executes through {{guarded_swap}} so fills are bounded, and each fill is recorded against its rung so the ladder cannot double-fire on the same crossing. The ladder is the inverse of a stop: it monetizes upside mechanically instead of guarding downside emotionally.",
   "dependencies": {
     "references": {
-      "guarded_swap": "sema:GuardedSwap#mh:SHA-256:a237f219af1ae4b42beb0c44a8dddaaad491f9f53d01f46760d46161081ab1c7"
+      "guarded_swap": "sema:GuardedSwap#mh:SHA-256:0104861135fd26aa89b209f2a89ca16684da2b566b9b4fbbb0287a3b3da5afcc"
     }
   },
   "invariants": [
@@ -36,7 +36,7 @@
   },
   "sema_layer": "Mind",
   "sema_category": "Strategy",
-  "sema_id": "sema:TakeProfitLadder#mh:SHA-256:d06fed6d70b1d2b082d97c010e7dd033617528244eb6d26aea82b5379d61edc8",
-  "sema_ref": "TakeProfitLadder#d06f",
-  "sema_stub": "d06f"
+  "sema_id": "sema:TakeProfitLadder#mh:SHA-256:b627800c122f2bc766aea7869cd48350c4497bc28e3dc73da9a408f47ab990f3",
+  "sema_ref": "TakeProfitLadder#b627",
+  "sema_stub": "b627"
 }

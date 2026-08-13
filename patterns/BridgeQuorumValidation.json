@@ -3,7 +3,7 @@
   "gloss": "Admit cross-chain messages only on a quorum of independent signers.",
   "mechanism": "The destination contract accepts a message only after verifying M of N attestations over the exact payload hash, and only then does {{bridge_settlement}} release funds. Verification is adversarial along three axes. Signers are deduplicated first by recovered address and then by operator identity, because a threshold satisfied by several keys belonging to one operator is a quorum of one. The root or guardian set the signatures verify against must be initialized from an authenticated genesis and must never default to a permissive value, since an uninitialized root makes every forged proof valid. And the signature loop must actually execute: batched or precompiled verification paths handed a crafted account or an empty signer set must revert rather than fall through to success.",
   "invariants": [
-    "A message executes only after M distinct, operator-independent signatures over its payload hash verify against the current guardian set.",
+    "A message executes only after M distinct authorized keys sign its exact payload under the current guardian-set version and satisfy the configured operator-domain policy.",
     "Each message hash executes at most once on the destination chain."
   ],
   "preconditions": [
@@ -21,7 +21,7 @@
   ],
   "dependencies": {
     "references": {
-      "bridge_settlement": "sema:BridgeSettlement#mh:SHA-256:d2baeed7ca8229ad254ad272d22334992d2520232d342dd4d16a874bf1e9b382"
+      "bridge_settlement": "sema:BridgeSettlement#mh:SHA-256:4e6e4ee0389ecae1d092a01e323390d59f92aa045202c3608dc40c2fd3aad0c1"
     }
   },
   "_meta": {
@@ -38,7 +38,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Verification",
-  "sema_id": "sema:BridgeQuorumValidation#mh:SHA-256:33f0fa2ee58b28c30970a79daafedb3d0d32718ccec0688b31e91b8c2a3d4f3e",
-  "sema_ref": "BridgeQuorumValidation#33f0",
-  "sema_stub": "33f0"
+  "sema_id": "sema:BridgeQuorumValidation#mh:SHA-256:ca63c861933d34691e11437c676010cce252db247b5ac169fb8aba4b87bc6927",
+  "sema_ref": "BridgeQuorumValidation#ca63",
+  "sema_stub": "ca63"
 }

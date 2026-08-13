@@ -7,11 +7,11 @@
       "health_factor": "sema:HealthFactor#mh:SHA-256:0e88a9b29c2502d01809bc98878e6d6d8191f8753da6420e8b63fd615dd51942"
     },
     "references": {
-      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18"
+      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:ee42452e62f117cfafd83e65ec0504c5554f628908c9157145ecfa8436c3f359"
     }
   },
   "invariants": [
-    "Liquidation strictly improves the target account's solvency",
+    "Liquidation satisfies the protocol's declared progress metric and does not worsen the target account under the same fresh valuation snapshot",
     "Seized value equals repaid value plus the declared incentive, at fresh oracle prices"
   ],
   "preconditions": [
@@ -39,7 +39,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:CollateralLiquidation#mh:SHA-256:3f47bc8edabf7b07bde0a8a8897bae7008681654c8bb70fbeabc7d34474afe32",
-  "sema_ref": "CollateralLiquidation#3f47",
-  "sema_stub": "3f47"
+  "sema_id": "sema:CollateralLiquidation#mh:SHA-256:86f7e64b1abeaae3dc6cf097f33027a5f03078df42bf93cc965e5d710543fa7e",
+  "sema_ref": "CollateralLiquidation#86f7",
+  "sema_stub": "86f7"
 }

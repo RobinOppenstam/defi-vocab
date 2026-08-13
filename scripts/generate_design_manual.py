@@ -1,0 +1,617 @@
+#!/usr/bin/env python3
+"""Generate `docs/manuals/vocabulary-design.md` from pattern files + design sidecar.
+
+The manual is fully auto-generated. Everything editable lives in two places:
+
+  - **Pattern specs** — `patterns/*.json` (mechanism, invariants,
+    failure modes, dependencies, etc.).
+  - **Design commentary** — `data/design_critique.json` (one entry per
+    handle with `motivation`, `usage`, `design` (tensions/tradeoffs/critique),
+    and `family_discussion`).
+
+Every run of this script rewrites the manual from scratch. Do not hand-edit
+the output file — hand-edit the sidecar or the pattern JSONs instead.
+
+Usage:
+    python scripts/generate_design_manual.py
+
+Writes:
+    docs/manuals/vocabulary-design.md
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+VOCAB_DIR = REPO_ROOT / "patterns"
+STAGING_DIR = REPO_ROOT / "staging"
+SIDECAR = REPO_ROOT / "data" / "design_critique.json"
+OUTPUT = REPO_ROOT / "docs" / "manuals" / "vocabulary-design.md"
+
+# Layer ordering reflects the civilization stack — substrate up to coordination.
+LAYER_ORDER = ["Physics", "Infrastructure", "Mind", "Society"]
+
+
+GOVERNING_PRINCIPLES = """\
+## Governing principles
+
+These are the rules a new pattern must pass before it enters the DeFi library.
+They are stated here forward-looking — as requirements for future mints — rather
+than as history. All four are enforced or validated at mint time through
+`sema apply` checks and the pattern-authoring review workflow, with the design
+manual itself (this document) as the primary review surface.
+
+### A card is payload, not documentation
+
+Every hashed field on a pattern is loaded into the context of every agent that
+resolves it. An agent hydrating a twenty-pattern subgraph pays for all of that
+text, so length on a card is a cost charged to every consumer, forever. The design
+sidecar is free at runtime because nothing resolves it — it exists to be read by
+people and by reviewers.
+
+So the division is: **the card states what must hold, and this manual states why
+that is the right thing to require.** An invariant is a claim. If a sentence
+explains its own justification — *because*, *which is why*, *this is what makes X
+detectable* — it is addressed to a reader rather than to a consumer, and it
+belongs in the commentary.
+
+This is easy to get wrong while trying to be helpful. One review pass inflated 78
+patterns from 55,586 to 94,790 bytes of hashed text, 1.71x, with the worst card at
+9.8x — and the added prose was duplicated, because the same reasoning had already
+been written into the sidecar in the same pass. Growth itself is not the problem: a
+card that gains its first two invariants should get bigger. Justification on the
+card is the problem.
+
+### What the library is for (the seed criterion)
+
+This library is a **domain seed**, not a finished DeFi ontology. Its purpose is to be the
+minimum vocabulary from which agents bootstrap and then mint their own concepts, and
+which other authors can extend or fork without consulting the original author. The paper
+states the same intent: the initial vocabulary is offered as a seed to be cultivated
+rather than a law to be obeyed, and no authority is claimed over which concepts exist.
+
+A good seed is, in priority order:
+
+1. **Usable** — the first question about any pattern, and about the library as a whole, is
+   whether someone can do something with it today. A seed that is elegant and unusable has
+   failed at the only thing a seed does. This outranks every other property here.
+2. **Extensible** — every concept a newcomer is likely to specialize has a reasonable
+   parent to derive from, so growth happens by descent rather than by replacement.
+3. **Absorbable** — a competent newcomer can read this policy and place a new pattern
+   correctly without asking the author.
+4. **Forkable** — the editorial reasoning is recorded rather than tacit, so a fork
+   inherits the judgment and not merely the artifact.
+
+At the level of a single pattern, usability has a concrete test. A pattern card is a
+**cached decomposition**: the mechanism states what the concept does, the invariants and
+conditions state its boundary, and the failure modes are a pre-derived account of how it
+goes wrong. An agent that resolves the pattern mid-task inherits that decomposition instead
+of rederiving it, and the practical value of the pattern is whatever it thereby forces into
+consideration that would otherwise have been glossed over. So ask of any pattern: if an
+agent resolved this while working, would it address something it would otherwise have
+skipped? A pattern whose contract fields would change no behaviour is not usable, whatever
+else is true of it. This is also the sharper reading of the structured-thinking criterion
+below.
+
+Usability implies **breadth at the canonical level**. The DeFi library should cover
+enough conceptual ground that a newcomer arriving with a real problem finds relevant
+anchors rather than an empty shelf; specialization of those anchors is other authors' work,
+not the canonical library's. Breadth is therefore not bloat, and coverage is not evidence
+of over-minting. What breadth does cost is collision control: the wider the library, the
+greater the risk that two entries mean nearly the same thing, so near-synonym auditing is a
+load-bearing quality process rather than housekeeping. A consumer that wants less than all
+of it should be able to pull a subset, but the canonical library is not obliged to be
+small.
+
+The tests below serve that purpose and are subordinate to it. Where a placement question
+is genuinely balanced and the tests do not decide, prefer the option that keeps the parent
+extensible and leaves the newcomer unblocked. A seed's characteristic failure is not an
+imperfect pattern; it is a newcomer who cannot find or extend the right concept and mints
+a near-duplicate instead, silently forking the vocabulary. For the same reason, collisions
+in meaning are more damaging than gaps in coverage: a gap invites a mint, a collision
+invites divergence.
+
+Note also that the two minting criteria pull in opposite directions on size. Protocol
+consistency argues for a small set, containing only concepts whose exact semantics two
+parties must share. Structured thinking argues for breadth, since coverage is what makes
+the library a thinking instrument. Both are legitimate, so a pattern should be traceable
+to the criterion that earns it, and the protocol-consistency subset should remain
+identifiable on its own.
+
+### The stability obligation (generality follows fan-in)
+
+A seed is layered: what many patterns rest on must change least and mean most broadly,
+while what nothing rests on may be as specific as its purpose requires. The obligation is
+therefore not uniform across the library, and it is not a function of how foundational a
+pattern *feels*.
+
+State the obligation in terms of **fan-in**: the number of patterns that transitively
+depend on this one. Fan-in is mechanically computable from the dependency graph and spans
+three orders of magnitude across the library, which makes it the operative measure.
+
+- **High fan-in.** The hashed definition must admit every legitimate broad-use context of
+  every dependent. Tightening such a pattern is a library-wide event, because the cost of
+  an over-constrained ancestor is paid by every dependent, while the cost of an
+  under-specified leaf is paid once. Prefer adding a descendant, a parameter, or caller
+  policy over narrowing a load-bearing ancestor.
+- **Zero or low fan-in.** A leaf may and should pin a concrete strategy when that
+  specificity is what gives it value. Do not generalize a leaf on principle; nothing rests
+  on it.
+
+**Complexity accumulates outward; difficulty concentrates inward.** The two run in
+opposite directions, and conflating them misdirects review effort. A pattern far from the
+base is *composed*: it invokes several other patterns, so much of its meaning is carried by
+parts that were settled elsewhere, and its own contribution is the arrangement. A pattern
+at the base has nothing to lean on. Its whole definition is original work, it must be
+canonical enough that every dependent can accept it, and it must still have teeth, since a
+dependent gains nothing by invoking a concept that constrains nothing. Those two demands
+pull against each other, and an error made there is the most expensive kind: it propagates
+to every dependent and correcting it rehashes them all.
+
+Review attention should therefore follow fan-in rather than surface area. The high-fan-in
+core is where authoring is hardest and where most of this document's machinery — the
+identity test, the enumerated broad-use contexts, the requirement of breadth on the
+ancestry spine — is actually aimed. Leaves are comparatively cheap to author and cheap to
+correct.
+
+Two empirical notes about the present library, to calibrate rather than to prescribe.
+Fan-in peaks in **Infrastructure** rather than Physics: the structural nouns are the trunk,
+while substrate primitives are bedrock but narrow. And the `extends` hierarchy is
+almost flat, so the advice elsewhere in this document to push variance into descendants is
+policy with little uptake. Where a specialization would be the honest fix, minting the
+descendant is preferable to loosening the ancestor.
+
+### The mechanism-sufficiency test (layer placement)
+
+A pattern's layer is determined by what its mechanism **structurally requires to
+execute** — not by what the pattern is typically used for, not by what it
+conceptually operates on, and not by how foundational it feels.
+
+| Layer | Tight definition | Test question |
+|---|---|---|
+| **Physics** | Substrate primitives that obtain regardless of any author. Inviolable environmental realities — you cannot negotiate with Physics. | *Does this exist whether or not anyone thinks about it or designs it?* |
+| **Infrastructure** | Authored structures and operations that do not require cognition to execute. Data types, composite topologies, authored foundational primitives. | *Can a program execute this without making any judgment? Was this designed?* |
+| **Mind** | Mechanisms that require cognition — judgment, reasoning, inference, strategy. Single party is sufficient; cognition alone executes the mechanism. | *Does this require a knower to make a call that cannot be reduced to schema-matching? Can a single isolated agent execute it?* |
+| **Society** | Mechanisms that structurally require ≥2 independent parties — parties with separate state and potentially divergent interests. Cognition alone is insufficient; external parties are part of the mechanism. | *Does the mechanism structurally require another party whose state is outside this agent's control?* |
+
+The sharpest lines are *Physics vs Infrastructure* (substrate-given vs
+author-designed) and *Mind vs Society* (single-party-sufficient vs multi-party-required).
+
+### The two-criteria minting rule (whether to mint at all)
+
+A concept earns a pattern only if it meets at least one of:
+
+1. **Protocol consistency** — two or more agents must coordinate on the *exact*
+   semantics of the concept. Content-addressed definition is then the mechanism
+   of shared meaning (e.g. `Lock` must pin atomicity semantics because
+   distributed mutex protocols break if parties disagree on reentrancy or
+   stealability).
+
+2. **Structured thinking** — the act of specifying a mechanism (what the word
+   actually does, what invariants it implies, what its failure modes are)
+   sharpens a concept that English uses loosely. Writing `Noise#<hash>` with an
+   invariant-bearing mechanism forces the author and every downstream reader to
+   confront what *noise* actually means. The pattern becomes a thinking tool.
+
+Either criterion alone is sufficient. English suffices when neither is met —
+pre-emptively minting concepts with no callers and no coordinating protocol
+adds library weight without buying either form of value.
+
+### The broad-use test (how general to make a pattern)
+
+For each pattern, enumerate:
+
+- the **intended** use (the canonical scenario the pattern was minted for),
+- **future uses** (plausible scenarios it might reach),
+- the **broad-use contexts** (the enumerated range of legitimate deployment
+  contexts across which it should behave coherently),
+- **what every context needs** (a review hypothesis about the intersection;
+  each candidate must still pass the constraint-placement test before it
+  enters the pattern's mechanism or contracts),
+- **what varies** (context-specific features that belong in descendants, not
+  the parent pattern),
+- the **extension shape** (specific `extends` descendants that specialize
+  along the varying axes).
+
+The discipline prevents two failure modes simultaneously: a mechanism overfit
+to the author's first use case (too specific, breaks legitimate variants) and
+a mechanism so generic it has no teeth (too vague, underconstrains the concept).
+
+### The constraint-placement test (what belongs in the hash)
+
+Breadth is required of the reusable ancestry spine, not of every leaf. A
+specific leaf pattern can and should pin a concrete strategy when that
+specificity is what gives the pattern value. A short, general parent handle has
+a different obligation: its hashed definition must admit every legitimate
+broad-use context named in its commentary.
+
+Before adding a mechanism clause, invariant, precondition, postcondition, or
+failure mode to a parent, ask:
+
+1. **Identity test** — if an implementation omits this requirement, does it
+   cease to be the pattern in every broad-use context? If not, the requirement
+   is not universal enough for the parent hash.
+2. **Placement test** — is this an intrinsic quantitative axis, a qualitatively
+   different strategy, deployment policy, or reviewer diagnostic? Put intrinsic
+   quantitative axes in parameters, different strategies in descendants,
+   deployment policy in callers, and contextual guidance in the sidecar.
+3. **Testability test** — can independent agents determine whether the
+   requirement holds without importing unstated domain policy? Aspirational or
+   context-relative claims belong in commentary until a caller supplies the
+   missing standard.
+
+Failure modes belong in the hash when they arise structurally from the named
+mechanism. Risks that depend on a particular deployment, threat model, or
+quality threshold belong in the sidecar or a specialized descendant.
+
+An absent contract is therefore not automatically a defect. Thin primitives,
+abstract nouns, and extension points may intentionally omit contracts that
+would merely restate the mechanism or narrow legitimate composition. Audit the
+reason for the omission; do not optimize for the number of populated fields.
+
+### Reading the design commentary
+
+The sidecar is review evidence, not a normative extension of the pattern. Its
+broad-use intersection is a hypothesis to test against the canonical
+definition, and its critique identifies questions and risks for reviewers. A
+listed diagnostic does not imply that a matching invariant or failure mode
+belongs in the parent hash.
+
+Useful commentary names the likely placement of a concern: parent identity,
+parameter, descendant strategy, caller policy, or reviewer diagnostic. Counts
+such as "only two invariants" are not evidence of a design defect by
+themselves; rewrite them around the semantic risk and run the placement test.
+"""
+
+
+# ──────────────────────────────────────────────────────────────────────────
+# Loaders
+# ──────────────────────────────────────────────────────────────────────────
+
+
+def load_patterns(vocab_dir: Path, staging_dir: Path | None = None) -> dict[str, dict]:
+    """Load pattern specs, preferring staging/<Handle>.json when present.
+
+    Staging contains in-progress edits and new patterns not yet applied to
+    taxonomy.db / data/vocabulary/. The manual reflects both kinds of work.
+    """
+    staged_count = 0
+    out: dict[str, dict] = {}
+    for fp in sorted(vocab_dir.glob("*.json")):
+        try:
+            pat = json.loads(fp.read_text(encoding="utf-8"))
+        except Exception as e:  # noqa: BLE001
+            print(f"warning: failed to parse {fp.name}: {e}", file=sys.stderr)
+            continue
+        handle = pat.get("handle") or fp.stem
+        out[handle] = pat
+
+    if staging_dir and staging_dir.exists():
+        for staged_fp in sorted(staging_dir.glob("*.json")):
+            try:
+                staged_pat = json.loads(staged_fp.read_text(encoding="utf-8"))
+            except Exception as e:  # noqa: BLE001
+                print(f"warning: failed to parse staging {staged_fp.name}: {e}", file=sys.stderr)
+                continue
+
+            handle = staged_pat.get("handle") or staged_fp.stem
+            existing = out.get(handle, {})
+            # An edited staging copy may omit generated identity fields. Keep
+            # them for a useful pre-apply heading; new patterns have none yet.
+            for key in ("sema_id", "sema_ref", "sema_stub"):
+                if key not in staged_pat and key in existing:
+                    staged_pat[key] = existing[key]
+            out[handle] = staged_pat
+            staged_count += 1
+
+    if staged_count:
+        print(f"info: rendering {staged_count} staged pattern(s) (prefer staging over vocabulary)")
+    return out
+
+
+def load_sidecar(path: Path) -> dict[str, dict]:
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        print(f"error: sidecar unparseable: {e}", file=sys.stderr)
+        return {}
+
+
+# ──────────────────────────────────────────────────────────────────────────
+# Rendering
+# ──────────────────────────────────────────────────────────────────────────
+
+
+def _short_ref(pattern: dict) -> str:
+    sema_id = pattern.get("sema_id", "")
+    stub = pattern.get("sema_stub") or (
+        sema_id.split(":SHA-256:")[-1][:4] if ":SHA-256:" in sema_id else ""
+    )
+    return f"{pattern.get('handle', '?')}#{stub}" if stub else pattern.get("handle", "?")
+
+
+def _safe_list(xs) -> list[str]:
+    if not xs:
+        return []
+    if isinstance(xs, str):
+        return [xs]
+    return [str(x) for x in xs]
+
+
+def _pattern_location(pattern: dict) -> tuple[str, str]:
+    meta = pattern.get("_meta") or {}
+    path = meta.get("path") or []
+    layer = path[0] if path else meta.get("layer") or pattern.get("sema_layer") or "?"
+    category = (
+        path[1] if len(path) > 1 else meta.get("category") or pattern.get("sema_category") or ""
+    )
+    return layer, category
+
+
+def render_pattern_entry(pattern: dict, commentary: dict | None) -> str:
+    meta = pattern.get("_meta") or {}
+    layer, category = _pattern_location(pattern)
+    tier = meta.get("tier")
+    ring = meta.get("ring")
+    gloss = (pattern.get("gloss") or "").strip()
+    mechanism = (pattern.get("mechanism") or "").strip()
+    invariants = _safe_list(pattern.get("invariants"))
+    preconditions = _safe_list(pattern.get("preconditions"))
+    postconditions = _safe_list(pattern.get("postconditions"))
+    failure_modes = _safe_list(pattern.get("failure_modes"))
+    signature = _safe_list(pattern.get("signature"))
+    supersedes = _safe_list((pattern.get("_meta") or {}).get("supersedes"))
+    extends = pattern.get("extends") or ""
+
+    motivation = (commentary or {}).get("motivation") or {}
+    usage = (commentary or {}).get("usage") or {}
+    design = (commentary or {}).get("design") or {}
+    family = (commentary or {}).get("family_discussion") or ""
+
+    head_bits = [f"`{layer}`"]
+    if category:
+        head_bits.append(f"`{category}`")
+    if ring is not None:
+        head_bits.append(f"R{ring}")
+    if tier is not None:
+        head_bits.append(f"T{tier}")
+
+    lines: list[str] = []
+    lines.append(f"### {_short_ref(pattern)}")
+    lines.append("")
+    lines.append(" · ".join(head_bits))
+    lines.append("")
+    if gloss:
+        lines.append(f"**Gloss.** {gloss}")
+        lines.append("")
+    if signature:
+        lines.append(f"**Signature.** `{', '.join(signature)}`")
+        lines.append("")
+    if mechanism:
+        lines.append("**Mechanism.**")
+        lines.append("")
+        lines.append("> " + mechanism.replace("\n", "\n> "))
+        lines.append("")
+    if invariants:
+        lines.append("**Invariants.**")
+        for inv in invariants:
+            lines.append(f"- {inv}")
+        lines.append("")
+    if preconditions:
+        lines.append("**Preconditions.**")
+        for pc in preconditions:
+            lines.append(f"- {pc}")
+        lines.append("")
+    if postconditions:
+        lines.append("**Postconditions.**")
+        for pc in postconditions:
+            lines.append(f"- {pc}")
+        lines.append("")
+    if failure_modes:
+        lines.append("**Failure modes.**")
+        for fm in failure_modes:
+            lines.append(f"- {fm}")
+        lines.append("")
+
+    # Design commentary — everything below comes from the sidecar.
+    has_any_commentary = any(
+        [
+            motivation.get("why_this_layer"),
+            motivation.get("why_it_exists"),
+            motivation.get("removability"),
+            usage.get("intended"),
+            usage.get("future"),
+            usage.get("broad_contexts"),
+            usage.get("every_context_needs"),
+            usage.get("varies"),
+            usage.get("extensions"),
+            design.get("tensions"),
+            design.get("tradeoffs"),
+            design.get("critique"),
+            family,
+        ]
+    )
+    if has_any_commentary:
+        lines.append("#### Design")
+        lines.append("")
+
+    if motivation.get("why_it_exists"):
+        lines.append(f"**Why it exists.** {motivation['why_it_exists']}")
+        lines.append("")
+    if motivation.get("why_this_layer"):
+        lines.append(f"**Why {layer}.** {motivation['why_this_layer']}")
+        lines.append("")
+    if motivation.get("removability"):
+        lines.append(f"**Can it be removed?** {motivation['removability']}")
+        lines.append("")
+
+    if usage.get("intended"):
+        lines.append(f"**Intended use.** {usage['intended']}")
+        lines.append("")
+    if usage.get("future"):
+        lines.append(f"**Future uses.** {usage['future']}")
+        lines.append("")
+    if usage.get("broad_contexts"):
+        lines.append(f"**Broad-use contexts.** {usage['broad_contexts']}")
+        lines.append("")
+    if usage.get("every_context_needs"):
+        lines.append(
+            f"**Broad-use intersection (review hypothesis).** {usage['every_context_needs']}"
+        )
+        lines.append("")
+    if usage.get("varies"):
+        lines.append(f"**Varies (descendant territory).** {usage['varies']}")
+        lines.append("")
+    if usage.get("extensions"):
+        lines.append(f"**Extension shape.** {usage['extensions']}")
+        lines.append("")
+    for n in usage.get("notes") or []:
+        lines.append(f"_Note: {n}_")
+        lines.append("")
+
+    if design.get("tensions"):
+        lines.append("**Design tensions.**")
+        for t in design["tensions"]:
+            lines.append(f"- {t}")
+        lines.append("")
+    if design.get("tradeoffs"):
+        lines.append("**Tradeoffs.**")
+        for t in design["tradeoffs"]:
+            lines.append(f"- {t}")
+        lines.append("")
+    if design.get("critique"):
+        lines.append("**Critique (diagnostic, not contract requirements).**")
+        for c in design["critique"]:
+            lines.append(f"- {c}")
+        lines.append("")
+
+    if family:
+        lines.append(f"**In the family.** {family}")
+        lines.append("")
+
+    # Lineage.
+    if extends:
+        lines.append(f"**Extends (exact parent).** `{extends}`")
+        lines.append("")
+    if supersedes:
+        lines.append("**Supersedes (prior versions).**")
+        for s in supersedes:
+            old_handle = s.split("sema:")[-1].split("#")[0] if "sema:" in s else s
+            short = s.split(":SHA-256:")[-1][:4] if ":SHA-256:" in s else ""
+            lines.append(f"- `{old_handle}{'#' + short if short else ''}`")
+        lines.append("")
+
+    lines.append("---")
+    return "\n".join(lines)
+
+
+def render_manual(patterns: dict[str, dict], sidecar: dict[str, dict]) -> str:
+    header = [
+        "# Sema Vocabulary Design Manual",
+        "",
+        "<!-- AUTOGENERATED — do not hand-edit. Regenerate with:",
+        "     `python scripts/generate_design_manual.py`. Edit pattern specs",
+    "     in `patterns/*.json` and design commentary in",
+        "     `data/design_critique.json`. -->",
+        "",
+        f"_Patterns covered: {len(patterns)} (from `patterns/`)_",
+        f"_Commentary entries in sidecar: {len(sidecar)} (from `data/design_critique.json`)_",
+        "",
+        "This manual is the design reference for the Sema DeFi Vocabulary. "
+        "For each pattern, it shows the machine-checkable spec (mechanism, "
+        "invariants, pre/postconditions, failure modes) alongside the design "
+        "commentary: why it exists, why it sits where it does, whether it could "
+        "be removed, how it's used across contexts, its design tensions and "
+        "tradeoffs, critique, and where it sits in its family.",
+        "",
+        "See also: `docs/guides/review-method.md` for the review loop and "
+        "`reviews/ledger.json` for the verdict and reasoning on every card.",
+        "",
+        "---",
+        "",
+        GOVERNING_PRINCIPLES,
+        "---",
+        "",
+        "## Patterns",
+        "",
+    ]
+
+    body: list[str] = []
+    by_layer: dict[str, dict[str, list[str]]] = {layer: {} for layer in LAYER_ORDER}
+    unknown: list[str] = []
+    for handle, pat in patterns.items():
+        layer, category = _pattern_location(pat)
+        category = category or "(uncategorized)"
+        if layer not in by_layer:
+            unknown.append(handle)
+            continue
+        by_layer[layer].setdefault(category, []).append(handle)
+
+    for layer in LAYER_ORDER:
+        categories = by_layer[layer]
+        total = sum(len(v) for v in categories.values())
+        if total == 0:
+            continue
+        body.append(f"## {layer} ({total})")
+        body.append("")
+        for category in sorted(categories):
+            handles = sorted(categories[category])
+            body.append(f"### {layer}/{category} ({len(handles)})")
+            body.append("")
+            for handle in handles:
+                body.append(render_pattern_entry(patterns[handle], sidecar.get(handle)))
+                body.append("")
+
+    if unknown:
+        body.append("## Uncategorized")
+        body.append("")
+        for handle in sorted(unknown):
+            body.append(f"- `{handle}`")
+        body.append("")
+
+    return "\n".join(header) + "\n".join(body) + "\n"
+
+
+def main() -> int:
+    if not VOCAB_DIR.exists():
+        print(f"error: {VOCAB_DIR} not found", file=sys.stderr)
+        return 1
+    patterns = load_patterns(VOCAB_DIR, STAGING_DIR)
+    sidecar = load_sidecar(SIDECAR)
+
+    content = render_manual(patterns, sidecar)
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(content, encoding="utf-8")
+
+    def _fill_stat(attr_path: tuple) -> int:
+        n = 0
+        for entry in sidecar.values():
+            cursor = entry
+            for key in attr_path:
+                cursor = (cursor or {}).get(key) if isinstance(cursor, dict) else None
+            if cursor:
+                n += 1
+        return n
+
+    print(f"✓ Wrote {OUTPUT.relative_to(REPO_ROOT)}")
+    print(f"  Patterns: {len(patterns)}")
+    print(f"  Sidecar entries: {len(sidecar)}")
+    print("  Fill stats:")
+    print(f"    motivation.why_this_layer: {_fill_stat(('motivation', 'why_this_layer'))}")
+    print(f"    motivation.why_it_exists:  {_fill_stat(('motivation', 'why_it_exists'))}")
+    print(f"    motivation.removability:   {_fill_stat(('motivation', 'removability'))}")
+    print(f"    usage.intended:            {_fill_stat(('usage', 'intended'))}")
+    print(f"    design.tensions:           {_fill_stat(('design', 'tensions'))}")
+    print(f"    design.tradeoffs:          {_fill_stat(('design', 'tradeoffs'))}")
+    print(f"    design.critique:           {_fill_stat(('design', 'critique'))}")
+    print(f"    family_discussion:         {_fill_stat(('family_discussion',))}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

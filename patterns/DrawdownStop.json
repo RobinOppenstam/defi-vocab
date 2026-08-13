@@ -4,7 +4,7 @@
   "mechanism": "Every position carries a loss budget fixed at entry \u2014 a price level or portfolio drawdown percentage beyond which the thesis is wrong by definition. Crossing it triggers a market exit through {{guarded_swap}} and starts a cooldown during which the strategy may not re-enter the same market, breaking the revenge-trade loop where a stop is followed by an immediate worse entry. The stop is placed where the thesis fails, not where the loss feels bad: distance derives from structure and volatility, and it never widens after entry.",
   "dependencies": {
     "references": {
-      "guarded_swap": "sema:GuardedSwap#mh:SHA-256:a237f219af1ae4b42beb0c44a8dddaaad491f9f53d01f46760d46161081ab1c7"
+      "guarded_swap": "sema:GuardedSwap#mh:SHA-256:0104861135fd26aa89b209f2a89ca16684da2b566b9b4fbbb0287a3b3da5afcc"
     }
   },
   "invariants": [
@@ -15,7 +15,7 @@
     "Loss budget and cooldown period fixed before entry"
   ],
   "postconditions": [
-    "Loss realized within budget plus slippage; cooldown active"
+    "The exit attempt and any fill are durably recorded, residual exposure is explicit, and cooldown is active"
   ],
   "failure_modes": [
     "Gap through the stop filling far below the budgeted level",
@@ -37,7 +37,7 @@
   },
   "sema_layer": "Mind",
   "sema_category": "Strategy",
-  "sema_id": "sema:DrawdownStop#mh:SHA-256:e1f30e738b3d73cd5afa767d18ab63cc6fbc3e446369245bffdde5cc2774ff76",
-  "sema_ref": "DrawdownStop#e1f3",
-  "sema_stub": "e1f3"
+  "sema_id": "sema:DrawdownStop#mh:SHA-256:f44e838dc02de59f08b8c7a50b5af965e2ab8081f2171733752aadc68176e21d",
+  "sema_ref": "DrawdownStop#f44e",
+  "sema_stub": "f44e"
 }

@@ -12,7 +12,7 @@
   ],
   "postconditions": [
     "Decoded results map back to their originating calls by index, with reverted calls distinguishable from calls that returned empty.",
-    "A successful write batch leaves no residual approval or intermediate token balance outside the batch's own accounting."
+    "A successful write batch satisfies every caller-declared cleanup rule for temporary approvals, custody, or intermediate balances it creates."
   ],
   "failure_modes": [
     "Torn snapshot: individually issued reads straddle a block containing a large swap, yielding a price and reserve pair that are mutually inconsistent and a quote that reverts on execution.",
@@ -34,7 +34,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Primitives",
-  "sema_id": "sema:MulticallBatch#mh:SHA-256:5508b55fae193d038407b0f684798d804b40d301d9f8e3303da218ccb499dd5a",
-  "sema_ref": "MulticallBatch#5508",
-  "sema_stub": "5508"
+  "sema_id": "sema:MulticallBatch#mh:SHA-256:16b17338fd15802081a3be20c478b6273b0acd30bc7eb041239fda0deb0af026",
+  "sema_ref": "MulticallBatch#16b1",
+  "sema_stub": "16b1"
 }

@@ -20,7 +20,7 @@
   ],
   "dependencies": {
     "references": {
-      "constant_product_pool": "sema:ConstantProductPool#mh:SHA-256:016c4a1f974bf0b194af241cf0271af6ae307f8dcb7285b94ac3e45962e76c60"
+      "constant_product_pool": "sema:ConstantProductPool#mh:SHA-256:e7bccefe48fcc842437c59e5144d938cab6821341a397a8302a7322881e743f3"
     }
   },
   "_meta": {
@@ -37,7 +37,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:BondingCurve#mh:SHA-256:ace7a468ea0fdc35b43cb7c298264e51f6ce4327cd30305eb1fcab4757e3b229",
-  "sema_ref": "BondingCurve#ace7",
-  "sema_stub": "ace7"
+  "sema_id": "sema:BondingCurve#mh:SHA-256:25c11c2f5b9343ccc74212b80c6bc357aec2f334b1a4b95517642f413c32f4bc",
+  "sema_ref": "BondingCurve#25c1",
+  "sema_stub": "25c1"
 }

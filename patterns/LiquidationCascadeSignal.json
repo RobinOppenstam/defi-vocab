@@ -1,7 +1,7 @@
 {
   "handle": "LiquidationCascadeSignal",
   "gloss": "Read forced liquidations as information about crowd positioning",
-  "mechanism": "Forced liquidations are involuntary trades: they reveal where leverage was crowded and execute at any price, driving the very moves that trigger the next tier of liquidations. Streaming liquidation events \u2014 sizes, sides, clustering \u2014 turns this mechanism into a signal: a burst of large same-side liquidations marks capitulation zones and likely wick extremes, while quiet tape means positioning is balanced. The signal is contrarian by construction: forced sellers exhaust themselves, and the cascade's end, not its middle, is the actionable moment.",
+  "mechanism": "Forced liquidations are involuntary trades: they reveal where leverage was crowded and execute at any price, driving the very moves that trigger the next tier of liquidations. Streaming liquidation events \u2014 sizes, sides, clustering \u2014 turns this mechanism into a signal: a burst of large same-side liquidations marks possible capitulation zones and wick extremes, while quiet tape provides less evidence of forced positioning. A contrarian strategy may treat apparent exhaustion as a hypothesis, but the signal itself does not prove that the cascade has ended.",
   "invariants": [
     "Only forced (liquidation) flow feeds the signal, never voluntary volume",
     "Signal strength scales with clustering in time and side, not single events"
@@ -32,7 +32,7 @@
   },
   "sema_layer": "Mind",
   "sema_category": "Inference",
-  "sema_id": "sema:LiquidationCascadeSignal#mh:SHA-256:eca76ed40f6abb65fa2aa1a29edd352520753c6bad311eca56ffb2324c6b4ea3",
-  "sema_ref": "LiquidationCascadeSignal#eca7",
-  "sema_stub": "eca7"
+  "sema_id": "sema:LiquidationCascadeSignal#mh:SHA-256:764ef279a11568c74b0b4888ed064a6c1b38857b572e9c3a207a731dea360af1",
+  "sema_ref": "LiquidationCascadeSignal#764e",
+  "sema_stub": "764e"
 }
