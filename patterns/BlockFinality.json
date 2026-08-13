@@ -8,7 +8,7 @@
   ],
   "preconditions": [
     "The consensus type, historical reorg behavior, and settlement path of each supported chain are known and recorded with its settlement predicate.",
-    "Block headers and canonical block hashes remain readable long enough to re-verify a crediting block at the configured depth."
+    "Block headers, canonical hashes, and any proof or checkpoint evidence remain readable long enough to re-verify the configured settlement predicate."
   ],
   "postconditions": [
     "Every settled credit records the block hash and evidence that satisfied the configured settlement predicate.",
@@ -21,8 +21,8 @@
   ],
   "_meta": {
     "path": [
-      "Physics",
-      "Dynamics"
+      "Infrastructure",
+      "Verification"
     ],
     "ring": 1,
     "tier": 1,
@@ -32,9 +32,9 @@
       "TxDeadline"
     ]
   },
-  "sema_layer": "Physics",
-  "sema_category": "Dynamics",
-  "sema_id": "sema:BlockFinality#mh:SHA-256:9e3076779bfac165b883de0d8f10244c900c2968f2e63db0bcc1db9138459364",
-  "sema_ref": "BlockFinality#9e30",
-  "sema_stub": "9e30"
+  "sema_layer": "Infrastructure",
+  "sema_category": "Verification",
+  "sema_id": "sema:BlockFinality#mh:SHA-256:2a155034bf42bab555e11cd1e32a88ac0efba47ba2d65e011248fd79d38240cd",
+  "sema_ref": "BlockFinality#2a15",
+  "sema_stub": "2a15"
 }

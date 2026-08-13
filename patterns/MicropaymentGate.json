@@ -10,7 +10,7 @@
     "Client can sign payments in the accepted asset and chain"
   ],
   "postconditions": [
-    "Request served; payment settled and attributable"
+    "Payment is attributable to one request and yields either a served response or a durable retryable entitlement or refund state"
   ],
   "failure_modes": [
     "Replayed payment authorizations accepted for fresh requests",
@@ -32,7 +32,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Protocols",
-  "sema_id": "sema:MicropaymentGate#mh:SHA-256:a2da2898dbe9886e30ecc04307472cd183d3bf846766492966247a8ed6ae1c59",
-  "sema_ref": "MicropaymentGate#a2da",
-  "sema_stub": "a2da"
+  "sema_id": "sema:MicropaymentGate#mh:SHA-256:c8af16f0d987d2461ebc403903730181a6650cc718bada4a69fe16a33afc4e94",
+  "sema_ref": "MicropaymentGate#c8af",
+  "sema_stub": "c8af"
 }

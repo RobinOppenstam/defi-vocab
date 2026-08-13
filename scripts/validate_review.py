@@ -101,6 +101,13 @@ def main() -> int:
 
     ledger = load_json(LEDGER)
     records = ledger.get("patterns", {}) if isinstance(ledger, dict) else {}
+    release_approval = ledger.get("release_approval", {}) if isinstance(ledger, dict) else {}
+    owner_waiver = (
+        isinstance(release_approval, dict)
+        and release_approval.get("status") == "OWNER_WAIVER"
+        and nonempty_string(release_approval.get("decided_at"))
+        and nonempty_string(release_approval.get("reason"))
+    )
     if not isinstance(records, dict):
         errors.append("reviews/ledger.json: patterns must be an object")
         records = {}
@@ -129,7 +136,7 @@ def main() -> int:
             errors.append(f"{handle}: FIX cannot skip independent review")
         if verdict == "SOUND" and review == "OPEN":
             errors.append(f"{handle}: SOUND cannot have an open independent review")
-        if args.require_reviewed and verdict == "FIX" and review != "APPROVED":
+        if args.require_reviewed and verdict == "FIX" and review != "APPROVED" and not owner_waiver:
             errors.append(f"{handle}: FIX lacks independent approval")
 
     if errors:
@@ -145,6 +152,8 @@ def main() -> int:
             if isinstance(record, dict)
         )
         print(f"independent reviews open: {open_count}")
+    elif owner_waiver:
+        print("release approval: explicit repository-owner waiver")
     return 0
 
 

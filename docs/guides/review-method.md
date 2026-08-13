@@ -11,7 +11,7 @@ This is the judgment layer for the DeFi vocabulary. Schema validation and hashes
 5. Check direct and transitive consumers when the card has fan-in. A reusable ancestor must admit every legitimate context of its dependents.
 6. Classify each concern by placement: parent identity, quantitative parameter, specialized descendant, caller policy, or reviewer diagnostic.
 7. Record the verdict and reasoning in `reviews/ledger.json`, including `SOUND` results and rejected alternatives.
-8. After consequential edits, obtain an independent review that measures and reasons from the sources rather than accepting the first verdict.
+8. After consequential edits, obtain an independent review that measures and reasons from the sources rather than accepting the first verdict. A personal-repository owner may explicitly waive this gate, but the ledger must record the waiver rather than mislabel it as independent approval.
 9. Measure the combined cascade and apply all accepted hashed edits once.
 
 ## Ordered semantic checks

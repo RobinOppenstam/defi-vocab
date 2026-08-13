@@ -19,7 +19,7 @@
   ],
   "dependencies": {
     "references": {
-      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18"
+      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:ee42452e62f117cfafd83e65ec0504c5554f628908c9157145ecfa8436c3f359"
     }
   },
   "_meta": {
@@ -37,7 +37,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Verification",
-  "sema_id": "sema:OracleAggregation#mh:SHA-256:109cdb693844188b4a4bed05f929ffcbebf582a2200848f6177e20a1dbcc9ce1",
-  "sema_ref": "OracleAggregation#109c",
-  "sema_stub": "109c"
+  "sema_id": "sema:OracleAggregation#mh:SHA-256:293b4824b9027a37a6eb9794f50eaa071656dde5cb4ef589e66f7f8111c7c486",
+  "sema_ref": "OracleAggregation#293b",
+  "sema_stub": "293b"
 }

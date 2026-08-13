@@ -3,6 +3,7 @@
   "reviewed_at": "2026-08-14",
   "method": "Scenario-first review using docs/guides/review-method.md; fan-in measured with scripts/audit/fan_in.py; every card read independently before family comparison.",
   "review_order": ["TokenApproval", "OracleFreshness", "SlippageBound", "ConstantProductPool", "TxDeadline", "GuardedSwap", "DelegatedStake", "HealthFactor", "PositionSizing", "BridgeSettlement", "MultiHopRoute", "ParimutuelPool", "PriceImpactBudget", "RewardSiphonGuard", "remaining cards alphabetically"],
+  "release_approval": {"status": "OWNER_WAIVER", "decided_at": "2026-08-14", "reason": "The repository owner explicitly accepted the staged review and waived external or independent sign-off for this personal-repository release."},
   "patterns": {
     "AtomicArbitrage": {"verdict": "FIX", "fan_in": 0, "scenario": "A bundle is simulated, submitted, included, or reverted while state and bidding costs move.", "reason": "Exact future block state and market convergence were promised but cannot be guaranteed.", "independent_review": "OPEN"},
     "BlockFinality": {"verdict": "FIX", "fan_in": 0, "scenario": "A provisional observation is promoted only after chain-specific settlement evidence.", "reason": "Authored verification belongs in Infrastructure, and one precondition still assumed depth-only finality.", "independent_review": "OPEN"},

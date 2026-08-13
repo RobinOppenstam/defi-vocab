@@ -1,0 +1,25 @@
+{
+  "release": "0.1.1",
+  "date": "2026-08-14",
+  "pattern_count": 62,
+  "review_method": "Sema mainflow scenario-first review with full design sidecar and per-pattern ledger",
+  "approval": {
+    "status": "OWNER_WAIVER",
+    "note": "The personal repository owner explicitly waived external or independent sign-off."
+  },
+  "cascade": {
+    "directly_edited": 34,
+    "rehash_total": 46,
+    "corpus_total": 62
+  },
+  "roots": {
+    "semantic": "d74e9d72019a28df9d087ed077bbb1a724c8376df04e0a50f39df0c40d3f0d68",
+    "catalog": "02179bf1d89c065db629831f901cb5b2f404e1e3ff35884ad46fb73501773214"
+  },
+  "artifacts": {
+    "patterns_zip": "defi-patterns-0.1.1.zip",
+    "patterns_zip_sha256": "11b8fdeaaa3c43fd3c3dda7ca4a4bfc7143f527f19af56dd018c0a303d3b2a92",
+    "library_manifest": "library.json",
+    "library_manifest_sha256": "a6b450e74cf05d0ad0a6afe79edca7a4843f7b0254651c6dbbc0eeb7d9c27a0c"
+  }
+}

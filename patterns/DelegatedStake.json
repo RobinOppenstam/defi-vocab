@@ -4,7 +4,7 @@
   "mechanism": "Capital is delegated to an operator \u2014 validator, subnet, staking pool \u2014 after {{token_approval}} grants the staking contract its pull. The stake does not earn immediately: activation waits for an epoch boundary, and exit passes through an unbonding period during which capital earns nothing and cannot move. Rewards accrue to the delegation position and compound or stream per protocol rules; slashing, where present, reaches the delegated principal. The delays are the design: they price liquidity against yield and make validator sets stable enough to secure consensus.",
   "dependencies": {
     "references": {
-      "token_approval": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0"
+      "token_approval": "sema:TokenApproval#mh:SHA-256:5606e4b457b5a719ba3dcb909f4fbce2a58d94a8f3aca80eb5f747d0cd354ce1"
     }
   },
   "invariants": [
@@ -37,7 +37,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:DelegatedStake#mh:SHA-256:20a1e64d4368d11af9ecabe8cb35b200f42b56be06040e3ec93a76aff9e0e4da",
-  "sema_ref": "DelegatedStake#20a1",
-  "sema_stub": "20a1"
+  "sema_id": "sema:DelegatedStake#mh:SHA-256:7ef01951c94aaa3c1c22cbf8cc40f1a162e32813243620530c36534e2400de77",
+  "sema_ref": "DelegatedStake#7ef0",
+  "sema_stub": "7ef0"
 }

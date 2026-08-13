@@ -20,7 +20,7 @@
   ],
   "dependencies": {
     "references": {
-      "reward_siphon_guard": "sema:RewardSiphonGuard#mh:SHA-256:75a64c2004c3dbd7613271db5498e332f2266595138f553d57d7a5f88800acd8"
+      "reward_siphon_guard": "sema:RewardSiphonGuard#mh:SHA-256:9dac073e332770940e2a9f2f3ff7719b7040130501820ccfb54b07c52f79e82a"
     }
   },
   "_meta": {
@@ -38,7 +38,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:LiquidityMining#mh:SHA-256:87c1a6e8cf9e5aed73ed1a4d5d7e1571377299b692fbd9c60d8dedc41f985a35",
-  "sema_ref": "LiquidityMining#87c1",
-  "sema_stub": "87c1"
+  "sema_id": "sema:LiquidityMining#mh:SHA-256:24f18d3339a971f0f8eab83fc5d8a2a4eefd64c2b660caae22d669a0c16ef5c8",
+  "sema_ref": "LiquidityMining#24f1",
+  "sema_stub": "24f1"
 }

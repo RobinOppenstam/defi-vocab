@@ -4,13 +4,13 @@
   "mechanism": "Protocols need actions nobody is contractually obliged to take: trigger liquidations, resolve markets, poke interest accrual, execute matured intents. The keeper role makes these permissionless and paid \u2014 anyone may call the function, the caller earns a bounty, and competition among keepers converts 'someone should do this' into 'someone profits from doing this first'. Design centers on incentive sufficiency: the bounty must cover gas in the worst case, or the chore silently stops during exactly the volatile moments it exists for.",
   "invariants": [
     "Every time-critical action is callable permissionlessly",
-    "Keeper compensation covers execution cost under stress conditions"
+    "Keeper compensation policy and overdue work are publicly observable"
   ],
   "preconditions": [
     "Actions are safe to execute by untrusted callers at any valid time"
   ],
   "postconditions": [
-    "Protocol liveness holds without privileged operators"
+    "Valid work is permissionlessly callable, and unperformed work becomes explicitly overdue rather than silently appearing live"
   ],
   "failure_modes": [
     "Bounty fixed in a token that crashes with the market it should protect",
@@ -32,7 +32,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Roles",
-  "sema_id": "sema:KeeperRole#mh:SHA-256:3e4b48363559c7b84ede198b9e73ec03fe0752caa4a117dd57a1e09f15584e1d",
-  "sema_ref": "KeeperRole#3e4b",
-  "sema_stub": "3e4b"
+  "sema_id": "sema:KeeperRole#mh:SHA-256:7f9803d94edaed63a71a127898a17483029453a4096d0b7887eb672b8872d423",
+  "sema_ref": "KeeperRole#7f98",
+  "sema_stub": "7f98"
 }

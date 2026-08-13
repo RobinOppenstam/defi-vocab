@@ -32,12 +32,12 @@
   },
   "dependencies": {
     "references": {
-      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18"
+      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:ee42452e62f117cfafd83e65ec0504c5554f628908c9157145ecfa8436c3f359"
     }
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Verification",
-  "sema_id": "sema:TWAPWindow#mh:SHA-256:81ae11682b987bae763ed997a401065050b9141afe8542b35bd5afded9ad27ed",
-  "sema_ref": "TWAPWindow#81ae",
-  "sema_stub": "81ae"
+  "sema_id": "sema:TWAPWindow#mh:SHA-256:e6fbcf335b9ce2399e0009fc5643effd6404ad21252d3b0fe139ba07a388e890",
+  "sema_ref": "TWAPWindow#e6fb",
+  "sema_stub": "e6fb"
 }

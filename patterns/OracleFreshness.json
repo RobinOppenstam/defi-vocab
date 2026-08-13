@@ -1,7 +1,7 @@
 {
   "handle": "OracleFreshness",
   "gloss": "Validate a price feed's staleness and sanity before trusting it",
-  "mechanism": "Before a price is used for anything irreversible \u2014 liquidation, margin checks, settlement \u2014 verify updatedAt is within the feed's heartbeat, the answer is positive and within plausible deviation of its previous value, and the round is complete. A price that fails any check must halt the operation, not fall back silently to the last value. Spot reserves of a single AMM pool are not an oracle: they are flash-loan-manipulable state.",
+  "mechanism": "Before a price is used for anything irreversible \u2014 liquidation, margin checks, settlement \u2014 verify that the round is complete, updatedAt satisfies the declared age policy, the answer is inside its allowed domain, and any configured deviation check names an independent or explicitly historical reference. A price that fails the declared admission policy must halt the operation, not fall back silently to the last value. Passing freshness proves timeliness and attribution, not truth. Spot reserves of a single AMM pool are not an oracle: they are flash-loan-manipulable state.",
   "invariants": [
     "No irreversible operation consumes a price older than the feed heartbeat",
     "Manipulable spot state is never the sole price source"
@@ -10,7 +10,7 @@
     "Feed metadata (updatedAt, round) is readable on-chain"
   ],
   "postconditions": [
-    "Consumed price is fresh, sane, and attributable to a feed round"
+    "Consumed price is attributable to a completed feed round and passes the caller's declared age, value-domain, and reference policies"
   ],
   "failure_modes": [
     "Staleness check present but heartbeat constant wrong for the chain, so it never fires",
@@ -32,7 +32,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Verification",
-  "sema_id": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18",
-  "sema_ref": "OracleFreshness#29f3",
-  "sema_stub": "29f3"
+  "sema_id": "sema:OracleFreshness#mh:SHA-256:ee42452e62f117cfafd83e65ec0504c5554f628908c9157145ecfa8436c3f359",
+  "sema_ref": "OracleFreshness#ee42",
+  "sema_stub": "ee42"
 }

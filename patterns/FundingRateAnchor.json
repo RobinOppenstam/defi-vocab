@@ -11,7 +11,7 @@
     "Positions are marked and funding is settled on a fixed, published interval."
   ],
   "postconditions": [
-    "Sustained premium is arbitraged toward zero as carry cost on the crowded side accumulates.",
+    "The rate and resulting transfers create the configured convergence incentive, while any residual premium remains observable.",
     "Funding paid and received is attributable per position and per settlement interval."
   ],
   "failure_modes": [
@@ -34,7 +34,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:FundingRateAnchor#mh:SHA-256:136bfacde65b2565785e15d6e56631544914792dfe6330d45e9e15f54ea725da",
-  "sema_ref": "FundingRateAnchor#136b",
-  "sema_stub": "136b"
+  "sema_id": "sema:FundingRateAnchor#mh:SHA-256:407aa614ccd4bb39a20a5cf06bcf344dd9c3e5d4b97f3128b2e7e3274b285188",
+  "sema_ref": "FundingRateAnchor#407a",
+  "sema_stub": "407a"
 }

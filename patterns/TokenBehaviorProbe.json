@@ -4,7 +4,7 @@
   "mechanism": "ERC20 is a convention, not a guarantee: tokens take fees on transfer, rebase balances, return false instead of reverting, or omit return values entirely. Before a token enters any accounting path, probe it: execute a small round-trip transfer and compare received amount against sent, check return-value shape, and flag rebasing by observing balance drift over time. Route the findings into policy \u2014 fee-on-transfer tokens need received-amount accounting after {{token_approval}}, rebasing tokens are excluded from share-based pools, and non-standard returns get wrapped calls. Trust is per-token and earned, never assumed from the interface.",
   "dependencies": {
     "references": {
-      "token_approval": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0"
+      "token_approval": "sema:TokenApproval#mh:SHA-256:5606e4b457b5a719ba3dcb909f4fbce2a58d94a8f3aca80eb5f747d0cd354ce1"
     }
   },
   "invariants": [
@@ -36,7 +36,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Verification",
-  "sema_id": "sema:TokenBehaviorProbe#mh:SHA-256:9c9cd8a87da2b5da76f720f4436d9cd64c5216fea141786c29569d4892db072e",
-  "sema_ref": "TokenBehaviorProbe#9c9c",
-  "sema_stub": "9c9c"
+  "sema_id": "sema:TokenBehaviorProbe#mh:SHA-256:ef5d9b75d8a72602a1fe05ffedff7fcd87321725211bd549fb67720796045f81",
+  "sema_ref": "TokenBehaviorProbe#ef5d",
+  "sema_stub": "ef5d"
 }

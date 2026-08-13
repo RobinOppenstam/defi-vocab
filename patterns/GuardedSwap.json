@@ -4,11 +4,11 @@
   "mechanism": "A swap is not one call but a guarded sequence. First {{token_approval}} grants the router exactly what the trade needs. A quote is taken and {{slippage_bound}} converts it into an enforced minimum output; {{tx_deadline}} bounds how long the intent may wait in the mempool. Only then is the swap submitted, and the receipt is checked for the actual fill before any downstream accounting records the trade. Simulating the exact calldata first (dry-run) catches path and decimal errors before real funds move.",
   "dependencies": {
     "composes_with": {
-      "token_approval": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0"
+      "token_approval": "sema:TokenApproval#mh:SHA-256:5606e4b457b5a719ba3dcb909f4fbce2a58d94a8f3aca80eb5f747d0cd354ce1"
     },
     "references": {
       "slippage_bound": "sema:SlippageBound#mh:SHA-256:dfa8cdf06682b1b01a566802f5f8cb8a81d3c8432585690a43bd5b8cc98a26ca",
-      "tx_deadline": "sema:TxDeadline#mh:SHA-256:bd4b10799cd66c9574aa59e000f9798e8e80db9e0048bc51bd781ac0b23988df"
+      "tx_deadline": "sema:TxDeadline#mh:SHA-256:988ca69221841f57df21176f0315bd051264010274b3110674cde716bded5e00"
     }
   },
   "invariants": [
@@ -24,7 +24,7 @@
   "failure_modes": [
     "Recording the quoted amount instead of the executed amount, corrupting PnL accounting",
     "Re-approving on every trade when a bounded standing allowance was intended, doubling gas",
-    "Guarding the swap but not the multi-hop legs inside it"
+    "Omitting or miscomputing the terminal bound from the complete atomic route quote"
   ],
   "_meta": {
     "path": [
@@ -41,7 +41,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Protocols",
-  "sema_id": "sema:GuardedSwap#mh:SHA-256:a237f219af1ae4b42beb0c44a8dddaaad491f9f53d01f46760d46161081ab1c7",
-  "sema_ref": "GuardedSwap#a237",
-  "sema_stub": "a237"
+  "sema_id": "sema:GuardedSwap#mh:SHA-256:0104861135fd26aa89b209f2a89ca16684da2b566b9b4fbbb0287a3b3da5afcc",
+  "sema_ref": "GuardedSwap#0104",
+  "sema_stub": "0104"
 }

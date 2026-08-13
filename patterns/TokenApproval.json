@@ -8,7 +8,7 @@
   ],
   "preconditions": [
     "Owner holds the token",
-    "Spender contract address is known and trusted"
+    "Spender identity and the capability required by the intended operation are verified"
   ],
   "postconditions": [
     "allowance(owner, spender) covers the pending operation"
@@ -33,7 +33,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Protocols",
-  "sema_id": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0",
-  "sema_ref": "TokenApproval#3caa",
-  "sema_stub": "3caa"
+  "sema_id": "sema:TokenApproval#mh:SHA-256:5606e4b457b5a719ba3dcb909f4fbce2a58d94a8f3aca80eb5f747d0cd354ce1",
+  "sema_ref": "TokenApproval#5606",
+  "sema_stub": "5606"
 }

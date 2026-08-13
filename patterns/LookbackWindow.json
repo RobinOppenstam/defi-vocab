@@ -11,7 +11,7 @@
     "Observations arrive with source timestamps, so gaps are detected from the data rather than inferred from arrival order."
   ],
   "postconditions": [
-    "Every emitted value traces to a full window of contiguous observations at the declared sampling interval.",
+    "Every emitted value traces to a full window satisfying the indicator's declared sampling-continuity and gap policy.",
     "After a restart, each indicator either resumes on a verified-contiguous window or reports not ready."
   ],
   "failure_modes": [
@@ -34,7 +34,7 @@
   },
   "sema_layer": "Mind",
   "sema_category": "Memory",
-  "sema_id": "sema:LookbackWindow#mh:SHA-256:9d0a9ff39566b01ad4e05751007a24f8539e2f364e1b952fa677db57a7736114",
-  "sema_ref": "LookbackWindow#9d0a",
-  "sema_stub": "9d0a"
+  "sema_id": "sema:LookbackWindow#mh:SHA-256:cb139e2341baf6bf42a43f1f8baddc3b73df3e51891266b9f636334efaba9682",
+  "sema_ref": "LookbackWindow#cb13",
+  "sema_stub": "cb13"
 }

@@ -7,11 +7,11 @@
     "No asset balance persists in the searcher contract between transactions; every cycle opens and closes within one block."
   ],
   "preconditions": [
-    "A discrepancy exceeding flash premium, swap fees, gas, and the expected priority bid is observed against the same block state the transaction will execute on.",
+    "A discrepancy exceeding flash premium, swap fees, gas, and the expected priority bid is simulated against an explicitly identified state, with execution-time terminal balance enforcement.",
     "Every venue in the cycle is callable atomically from a single transaction."
   ],
   "postconditions": [
-    "After inclusion the two venues' quotes differ by no more than the total round-trip cost of closing them."
+    "After inclusion the flash obligation is repaid and the terminal borrowed-asset balance satisfies the configured minimum profit; otherwise the cycle reverts."
   ],
   "failure_modes": [
     "Backrun displacement: a competitor submits the same cycle at a higher tip and lands first, so the loser's transaction reverts after burning gas; across a session these revert costs can exceed the wins from a genuinely positive-expectancy signal.",
@@ -38,7 +38,7 @@
   },
   "sema_layer": "Mind",
   "sema_category": "Strategy",
-  "sema_id": "sema:AtomicArbitrage#mh:SHA-256:12b912997b42023eb768bcf5489150c950282d44bb3b6a6fb86182efba299430",
-  "sema_ref": "AtomicArbitrage#12b9",
-  "sema_stub": "12b9"
+  "sema_id": "sema:AtomicArbitrage#mh:SHA-256:889362b0c4ae8259e06169dee0fd0c941feae32071f879632314374d95bf46f9",
+  "sema_ref": "AtomicArbitrage#8893",
+  "sema_stub": "8893"
 }

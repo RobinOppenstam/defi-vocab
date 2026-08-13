@@ -10,7 +10,7 @@
     "Each transaction is linked to the strategy level that produced it before it is broadcast."
   ],
   "postconditions": [
-    "The sum of per-level gas charges equals total gas spent by the account over the same interval."
+    "The sum of per-level gas charges equals receipt gas for the transaction set attributed to the strategy over the same interval."
   ],
   "failure_modes": [
     "Estimate accounting: booking predicted gas instead of receipt gas understates cost on every priority-fee spike and hides a strategy that has already gone negative.",
@@ -32,7 +32,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Primitives",
-  "sema_id": "sema:GasAccounting#mh:SHA-256:5a4e5cbdcc7288e883d2651e9c6360a730e049584f0b2e3cc72eb5cda5044f5f",
-  "sema_ref": "GasAccounting#5a4e",
-  "sema_stub": "5a4e"
+  "sema_id": "sema:GasAccounting#mh:SHA-256:d2655bc076e6746dd34518148af779a7f40f01af256170f09a4e08c95637976a",
+  "sema_ref": "GasAccounting#d265",
+  "sema_stub": "d265"
 }
