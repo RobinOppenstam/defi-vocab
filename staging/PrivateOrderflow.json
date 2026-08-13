@@ -1,0 +1,40 @@
+{
+  "handle": "PrivateOrderflow",
+  "gloss": "Route transactions through private relays so searchers never see them pending.",
+  "mechanism": "Instead of broadcasting to the public mempool, the client submits the transaction directly to a builder or relay, reducing exposure to public-mempool observers while trusting that private path not to leak it. Bundles can request atomic placement and revert protection from supporting builders, but those are relay capabilities rather than universal guarantees. The threat model is chain-specific: on a mempool chain the exposure window runs from broadcast to inclusion, while on a sequencer-ordered rollup there is no public mempool at all but the sequencer itself observes and orders everything, so privacy from searchers is not privacy from the operator. The trade adds latency plus censorship and information dependencies on whoever accepts the order.",
+  "invariants": [
+    "The client does not intentionally propagate a privately submitted transaction to the public mempool before the declared fallback condition.",
+    "A bundle lands in full at its target block or does not land at all."
+  ],
+  "preconditions": [
+    "At least one relay or builder accepting direct submission is reachable for the target chain.",
+    "The transaction tolerates added inclusion latency and the possibility of never landing."
+  ],
+  "postconditions": [
+    "Public-mempool exposure is reduced and any relay, builder, or sequencer visibility remains explicit.",
+    "The submission result records whether the private path included, rejected, expired, or exposed the transaction through fallback."
+  ],
+  "failure_modes": [
+    "False privacy on a rollup: the team routes through a private endpoint on a sequencer-ordered chain and relaxes slippage discipline, while the sequencer and its priority auction still reorder around them.",
+    "Relay censorship or downtime: the single builder accepting the flow stalls or filters the address, and time-critical liquidations and repayments never land during the block that mattered.",
+    "Leaky fallback: the client retries into the public mempool after a relay timeout, exposing the transaction it was built to hide exactly when congestion peaks and searchers are most active."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "SlippageBound",
+      "FlashLoanGuard"
+    ]
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:PrivateOrderflow#mh:SHA-256:b0ea909cd6a5b5bc790679ded787bd623530c7661e9860e187c8e503c6a12fa5",
+  "sema_ref": "PrivateOrderflow#b0ea",
+  "sema_stub": "b0ea"
+}

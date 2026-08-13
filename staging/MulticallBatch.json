@@ -1,0 +1,40 @@
+{
+  "handle": "MulticallBatch",
+  "gloss": "Batch reads for one coherent block snapshot and writes for step atomicity",
+  "mechanism": "Sequential eth_call requests are each evaluated against whatever block they happen to land on, so a reserve read, a price read, and a balance read can straddle a block boundary and jointly describe a state that never existed. Aggregating them into one multicall executes the whole set in a single EVM context at a single block, and pinning the batch to an explicit block number makes the snapshot reproducible. On the write side the same aggregation buys atomicity: approve then swap, or claim then restake, land in one transaction with no exploitable intermediate state between steps. Each batch declares a partial-failure policy: tolerate-and-report for opportunistic reads across possibly nonexistent contracts, revert-all for any sequence whose later steps assume the earlier ones. Calldata cost and the block gas limit bound batch size, so large read sets are chunked.",
+  "invariants": [
+    "Every call in a batch is evaluated at the same block number, and that block number is returned with the decoded results.",
+    "Any batch with a state-changing call whose successors depend on it uses all-or-nothing semantics, never per-call failure tolerance."
+  ],
+  "preconditions": [
+    "An aggregator contract is deployed at a known address on the target chain and its per-call failure semantics are documented.",
+    "Estimated calldata size and gas for the batch fit inside the block gas limit with headroom for chain congestion."
+  ],
+  "postconditions": [
+    "Decoded results map back to their originating calls by index, with reverted calls distinguishable from calls that returned empty.",
+    "A successful write batch satisfies every caller-declared cleanup rule for temporary approvals, custody, or intermediate balances it creates."
+  ],
+  "failure_modes": [
+    "Torn snapshot: individually issued reads straddle a block containing a large swap, yielding a price and reserve pair that are mutually inconsistent and a quote that reverts on execution.",
+    "Silent per-call failure: an allowFailure batch returns empty bytes for a reverting call, the decoder reads it as zero, and a zero balance or zero price is consumed as a real observation.",
+    "Oversized batch: a read set that grew with position count crosses the gas ceiling and the whole call reverts, so state visibility is lost entirely rather than degrading, precisely when the portfolio is largest."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Primitives"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "GuardedSwap",
+      "GasAccounting"
+    ]
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Primitives",
+  "sema_id": "sema:MulticallBatch#mh:SHA-256:5508b55fae193d038407b0f684798d804b40d301d9f8e3303da218ccb499dd5a",
+  "sema_ref": "MulticallBatch#5508",
+  "sema_stub": "5508"
+}

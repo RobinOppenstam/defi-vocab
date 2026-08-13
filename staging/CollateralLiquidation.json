@@ -1,0 +1,45 @@
+{
+  "handle": "CollateralLiquidation",
+  "gloss": "Repay an underwater account's debt and seize discounted collateral",
+  "mechanism": "When {{health_factor}} falls to or below 1, any liquidator may repay up to closeFactor of the account's debt and seize collateral worth the repayment plus a liquidation incentive, priced via {{oracle_freshness}}-checked feeds. The close factor limits how much of a position one liquidation can consume; the incentive pays for gas and risk so liquidation happens promptly. The seize path must remain executable exactly when it is needed \u2014 a liveness check that blocks liquidation of the positions it exists for converts bad debt into protocol loss.",
+  "dependencies": {
+    "composes_with": {
+      "health_factor": "sema:HealthFactor#mh:SHA-256:0e88a9b29c2502d01809bc98878e6d6d8191f8753da6420e8b63fd615dd51942"
+    },
+    "references": {
+      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18"
+    }
+  },
+  "invariants": [
+    "Liquidation satisfies the protocol's declared progress metric and does not worsen the target account under the same fresh valuation snapshot",
+    "Seized value equals repaid value plus the declared incentive, at fresh oracle prices"
+  ],
+  "preconditions": [
+    "Target health factor is at or below the liquidation threshold"
+  ],
+  "postconditions": [
+    "Debt reduced, collateral transferred, final state accounted"
+  ],
+  "failure_modes": [
+    "Liquidation blocked by an unrelated safety check exactly when the position is worst",
+    "Incentive computed on a stale price, over- or under-seizing collateral",
+    "Close factor allowing full liquidation of barely-underwater accounts, punishing borrowers"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "related": [
+      "GuardedSwap"
+    ],
+    "domain": "DeFi"
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:CollateralLiquidation#mh:SHA-256:3f47bc8edabf7b07bde0a8a8897bae7008681654c8bb70fbeabc7d34474afe32",
+  "sema_ref": "CollateralLiquidation#3f47",
+  "sema_stub": "3f47"
+}

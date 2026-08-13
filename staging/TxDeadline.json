@@ -1,0 +1,35 @@
+{
+  "handle": "TxDeadline",
+  "gloss": "Attach an expiry timestamp so a pending intent cannot execute late",
+  "mechanism": "Every submitted intent carries a caller-selected deadline derived from its execution context. The executing contract compares block.timestamp against it and reverts expired intents. This bounds the time a transaction can sit in the mempool, where market drift or a deliberately delaying validator would otherwise execute it under conditions the signer never evaluated.",
+  "invariants": [
+    "No intent executes after its declared deadline"
+  ],
+  "preconditions": [
+    "The executing contract checks the deadline on-chain"
+  ],
+  "postconditions": [
+    "Stale intents revert instead of filling"
+  ],
+  "failure_modes": [
+    "Deadline set to max-uint, disabling the protection entirely",
+    "Window so short that normal inclusion latency causes spurious reverts"
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "related": [
+      "GuardedSwap"
+    ],
+    "domain": "DeFi"
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:TxDeadline#mh:SHA-256:bd4b10799cd66c9574aa59e000f9798e8e80db9e0048bc51bd781ac0b23988df",
+  "sema_ref": "TxDeadline#bd4b",
+  "sema_stub": "bd4b"
+}

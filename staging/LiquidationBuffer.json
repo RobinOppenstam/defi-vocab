@@ -1,0 +1,43 @@
+{
+  "handle": "LiquidationBuffer",
+  "gloss": "Margin between borrow limit and liquidation threshold that absorbs price moves",
+  "mechanism": "A position at its maximum borrow must not be one price tick from liquidation. The buffer is the deliberate gap between the borrow-limit ratio and the liquidation threshold: price movement, interest accrual, and oracle update latency all consume buffer before {{health_factor}} reaches the liquidation line. Sizing it is a protocol risk decision per asset \u2014 volatile or thin collateral earns a wider gap \u2014 and the borrower-facing UI must show distance-to-liquidation in buffer terms, not just a ratio, so the margin is legible to the person consuming it.",
+  "invariants": [
+    "A freshly opened maximum borrow survives the per-asset stress move without liquidation",
+    "Buffer consumption is monotone in price moves against the position and in accrued interest"
+  ],
+  "preconditions": [
+    "Borrow limit, liquidation threshold, and the per-asset admission stress scenario are separate versioned parameters"
+  ],
+  "postconditions": [
+    "Positions cannot be opened directly into the liquidation zone"
+  ],
+  "failure_modes": [
+    "Zero buffer: borrow limit equals liquidation threshold, so opening max positions invites instant liquidation",
+    "Buffer sized for majors applied unchanged to long-tail collateral",
+    "Interest accrual eating the buffer silently while the position looks static to its owner"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "related": [
+      "CollateralLiquidation",
+      "GridLadder"
+    ],
+    "domain": "DeFi"
+  },
+  "dependencies": {
+    "composes_with": {
+      "health_factor": "sema:HealthFactor#mh:SHA-256:0e88a9b29c2502d01809bc98878e6d6d8191f8753da6420e8b63fd615dd51942"
+    }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:LiquidationBuffer#mh:SHA-256:bfdcfb4ba936756d5cad47f77299eca69e6d6207b505d1e51414b7e8411085ce",
+  "sema_ref": "LiquidationBuffer#bfdc",
+  "sema_stub": "bfdc"
+}

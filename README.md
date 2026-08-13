@@ -56,6 +56,26 @@ sema use defi
 Version `0.1.0` is experimental vocabulary content. It is a reviewed design-language corpus,
 not a smart-contract audit or a guarantee that an implementation is safe.
 
+## Author and review patterns
+
+This repository follows Sema's main pattern-authoring flow. Start with the generated
+[vocabulary design manual](docs/manuals/vocabulary-design.md), then use the
+[review method](docs/guides/review-method.md) to record a scenario-first verdict for every
+card in `reviews/ledger.json`. Proposed hashed changes live in `staging/` until consequential
+fixes have independent approval.
+
+```bash
+python scripts/validate_review.py
+python scripts/generate_design_manual.py
+python scripts/audit/fan_in.py cascade <Handle>...
+python scripts/validate_review.py --require-reviewed  # release gate
+```
+
+After the release gate passes, apply the whole reviewed batch once with Sema 0.5 against a
+clean database. This avoids repeatedly rehashing dependent patterns and ensures derived IDs
+and dependency pins are written by Sema rather than edited by hand. See `AGENTS.md` for the
+complete repository workflow.
+
 ## Use it with an agent
 
 ```bash
@@ -72,8 +92,9 @@ each file is independently verifiable. The taxonomy places each pattern in Sema'
 ontology (Physics / Mind / Society / Infrastructure); every card also carries
 `_meta.domain: "DeFi"` as a cross-cutting facet.
 
-The publication review, corrections, coverage, and residual limits are recorded in
-[`reviews/publication-review.json`](reviews/publication-review.json).
+The initial publication review, corrections, coverage, and residual limits are recorded in
+[`reviews/publication-review.json`](reviews/publication-review.json). The resumable mainflow
+review state is recorded in [`reviews/ledger.json`](reviews/ledger.json).
 
 Dependency clusters:
 

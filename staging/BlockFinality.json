@@ -1,0 +1,40 @@
+{
+  "handle": "BlockFinality",
+  "gloss": "Chain-specific settlement predicate before a transaction counts as final",
+  "mechanism": "Finality is a per-chain settlement policy, not one confirmation constant. Under proof of work, inclusion is probabilistic and a depth is chosen against value at risk. Under proof of stake, policy can require the including checkpoint to be finalized rather than merely counting head blocks. Rollups add settlement conditions such as L1 data inclusion, proof verification, or expiry of an optimistic challenge window. Each supported chain therefore defines an explicit settlement predicate over its consensus and settlement path. Systems credit balances, mint receipt shares, or release bridged funds only after that predicate passes, and treat earlier observations as provisional state that may be reversed.",
+  "invariants": [
+    "No balance is credited unless settlement_predicate[chain_id](tx) passes for the chain and settlement path the transaction used.",
+    "The settlement predicate is explicitly configured for every accepted chain; no global confirmation default is substituted."
+  ],
+  "preconditions": [
+    "The consensus type, historical reorg behavior, and settlement path of each supported chain are known and recorded with its settlement predicate.",
+    "Block headers, canonical hashes, and any proof or checkpoint evidence remain readable long enough to re-verify the configured settlement predicate."
+  ],
+  "postconditions": [
+    "Every settled credit records the block hash and evidence that satisfied the configured settlement predicate.",
+    "A reversal or invalidation observed before settlement discards the provisional entry rather than promoting it to settled."
+  ],
+  "failure_modes": [
+    "Reorg double-spend: funds released at one confirmation on a probabilistic chain are reversed when the block is orphaned, so the bridge has paid out against a transaction that no longer exists and absorbs the loss from reserves.",
+    "Uniform-depth transplant: a depth tuned for a high-security chain is reused on a low-hashrate or fast-block chain, leaving deposits credited well inside the reorg envelope and turning a cheap reorg into a profitable attack.",
+    "Soft-confirmation trust: crediting on sequencer acknowledgment exposes the system to sequencer reversal or a failed L1 batch posting, after which internal accounting diverges from settled L1 state with no reconciliation path."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Verification"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "BridgeSettlement",
+      "TxDeadline"
+    ]
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Verification",
+  "sema_id": "sema:BlockFinality#mh:SHA-256:9e3076779bfac165b883de0d8f10244c900c2968f2e63db0bcc1db9138459364",
+  "sema_ref": "BlockFinality#9e30",
+  "sema_stub": "9e30"
+}

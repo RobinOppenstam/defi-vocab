@@ -1,0 +1,44 @@
+{
+  "handle": "TWAPExecution",
+  "gloss": "Slice a large order over time so each fill stays inside its impact budget.",
+  "mechanism": "A parent order too large to fill at an acceptable price is decomposed into child slices released on a schedule, each sized so its expected footprint fits inside a {{price_impact_budget}} the venue can absorb and recover from before the next slice arrives. The realized average is recorded against the interval's time-weighted mean as a benchmark, not guaranteed to converge to it: liquidity, fees, limits, and directional drift still determine fills. A fixed cadence is legible, so slice timing and size may be jittered within bounds; an observer who infers the schedule can buy ahead of each child and sell it back, turning the algorithm into a subsidy. Schedule length is the tradeoff dial, since stretching it lowers per-slice impact while lengthening exposure to directional drift across the interval.",
+  "invariants": [
+    "The sum of executed child slices never exceeds the parent order quantity.",
+    "Each child slice's simulated impact is within the configured per-slice budget at submission time, or the slice is skipped rather than resized upward."
+  ],
+  "preconditions": [
+    "Total size, execution interval, and per-slice impact ceiling are fixed before the first slice is sent.",
+    "Venue depth is sufficient for at least one slice at the target size to clear inside the budget."
+  ],
+  "postconditions": [
+    "At interval end the parent is either fully executed or explicitly closed as partial, with the realized average and the interval TWAP both recorded for comparison."
+  ],
+  "failure_modes": [
+    "Schedule detection: uniform slice size and cadence fingerprint the parent, letting an observer front-run each child and exit into it, so the average fill degrades below what a single immediate block trade would have achieved.",
+    "Trend drift dominance: on a directionally trending asset a long schedule accumulates at steadily worsening prices and adverse drift exceeds the impact saved by slicing; the correct response was urgency, not patience.",
+    "Slice-skip stall: volatility keeps every slice over budget, the interval expires with a fraction filled, and the book is left holding an unintended partial whose hedge or pair leg was already sized for the full parent."
+  ],
+  "dependencies": {
+    "references": {
+      "price_impact_budget": "sema:PriceImpactBudget#mh:SHA-256:eca4c9b9bd5da9f973498b107b563352d2967f4a8b9d2523ee0c2fde98950268"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Mind",
+      "Strategy"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "TWAPWindow",
+      "GridLadder"
+    ]
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Strategy",
+  "sema_id": "sema:TWAPExecution#mh:SHA-256:9f972bc256f7e2d7e5a9ace4b9e67e0585d9d7944a0b52be2baf50c3509b1a82",
+  "sema_ref": "TWAPExecution#9f97",
+  "sema_stub": "9f97"
+}

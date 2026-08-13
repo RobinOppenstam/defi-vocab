@@ -1,0 +1,44 @@
+{
+  "handle": "BridgeQuorumValidation",
+  "gloss": "Admit cross-chain messages only on a quorum of independent signers.",
+  "mechanism": "The destination contract accepts a message only after verifying M of N attestations over the exact payload hash, and only then does {{bridge_settlement}} release funds. Verification is adversarial along three axes. Signers are deduplicated first by recovered address and then by operator identity, because a threshold satisfied by several keys belonging to one operator is a quorum of one. The root or guardian set the signatures verify against must be initialized from an authenticated genesis and must never default to a permissive value, since an uninitialized root makes every forged proof valid. And the signature loop must actually execute: batched or precompiled verification paths handed a crafted account or an empty signer set must revert rather than fall through to success.",
+  "invariants": [
+    "A message executes only after M distinct authorized keys sign its exact payload under the current guardian-set version and satisfy the configured operator-domain policy.",
+    "Each message hash executes at most once on the destination chain."
+  ],
+  "preconditions": [
+    "The guardian set and its verification root are initialized from an authenticated source and versioned.",
+    "The signer-to-operator mapping is published so independence can be audited externally."
+  ],
+  "postconditions": [
+    "Funds move on the destination only for payloads whose full attestation set verified.",
+    "A rejected or replayed attestation leaves destination balances and supply unchanged."
+  ],
+  "failure_modes": [
+    "Correlated signers, as in Ronin: multiple quorum keys are run by one entity or one host, so a five-of-nine threshold collapses to a single intrusion and the bridge mints unbacked assets.",
+    "Uninitialized trusted root, as in Nomad: the verification root defaults to zero, making every message trivially provable and the drain copy-pasteable by any observer within minutes.",
+    "Verification bypass, as in Wormhole: a signature-checking shortcut accepts a crafted guardian account, so the quorum is never evaluated and a forged attestation mints wrapped assets against nothing."
+  ],
+  "dependencies": {
+    "references": {
+      "bridge_settlement": "sema:BridgeSettlement#mh:SHA-256:d2baeed7ca8229ad254ad272d22334992d2520232d342dd4d16a874bf1e9b382"
+    }
+  },
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Verification"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "OracleAggregation"
+    ]
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Verification",
+  "sema_id": "sema:BridgeQuorumValidation#mh:SHA-256:33f0fa2ee58b28c30970a79daafedb3d0d32718ccec0688b31e91b8c2a3d4f3e",
+  "sema_ref": "BridgeQuorumValidation#33f0",
+  "sema_stub": "33f0"
+}

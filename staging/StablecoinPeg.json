@@ -1,0 +1,39 @@
+{
+  "handle": "StablecoinPeg",
+  "gloss": "A stablecoin's peg is a redemption promise priced live by the market.",
+  "mechanism": "A peg is a redemption promise, not a price. Fully reserved issuers hold off-chain cash and bills and let whitelisted parties mint and redeem at par, so arbitrage buys the discount and redeems at one, compressing the spread; peg strength equals the credibility and latency of that redemption window. Overcollateralized on-chain designs replace the issuer with a vault: users mint against surplus crypto collateral, and forced liquidation plus a stability fee keep supply backed, so the peg holds as long as collateral clears above debt during a crash. Algorithmic designs back the coin with a claim on their own governance token, making demand for the peg and the value of the backing the same variable, which renders contraction reflexive. Secondary-market price is the market's continuous quote on whichever backing is real.",
+  "invariants": [
+    "Every outstanding unit maps to an enumerable redemption path: reserve assets, liquidatable collateral, or an explicit claim on another token.",
+    "Internal accounting values the coin at its observed market price, never at a hardcoded 1.00."
+  ],
+  "preconditions": [
+    "The backing model and the redemption gate, including who may redeem and on what latency, are known before the coin enters the balance sheet.",
+    "A price source independent of the issuer's own quote is available."
+  ],
+  "postconditions": [
+    "The peg assessment exposes observed price, redemption conditions, backing model, and deviation state so each consumer can apply its declared exposure policy."
+  ],
+  "failure_modes": [
+    "Reflexive death spiral: redemption mints the governance token, the mint depresses its price, the lower price weakens perceived backing, and supply and price collapse together as redemptions accelerate.",
+    "Redemption queue seizure: reserves exist but sit behind KYC, minimum sizes, and banking hours, so ordinary holders cannot arbitrage and the secondary price settles at a persistent discount that is the true price of trust while the issuer insists the peg is intact.",
+    "Par-value contagion: a protocol that hardcodes the coin at 1.00 in its oracle keeps lending against it at full value straight through a depeg, converting another entity's solvency problem into its own bad debt."
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Economics"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "OracleAggregation",
+      "FundingRateAnchor"
+    ]
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:StablecoinPeg#mh:SHA-256:ee6f4b0e88c49b335087f2181fbceb7e12061e9d06307d2b3d7d4c30cff7e2f9",
+  "sema_ref": "StablecoinPeg#ee6f",
+  "sema_stub": "ee6f"
+}

@@ -1,0 +1,42 @@
+{
+  "handle": "SpreadArbitrage",
+  "gloss": "Buy both sides of a binary market when their prices sum below certainty",
+  "mechanism": "In a binary market the two outcomes together pay exactly one unit, so whenever YES plus NO trades below that unit the spread is riskless margin \u2014 enter both legs, hold to resolution, collect the difference. The same logic spans venues: hedge a position on one platform against its complement on another when combined pricing dips below parity, as in markets built on a {{parimutuel_pool}}. Execution risk is the whole game: legs must fill close together and near quoted prices, or the arbitrage becomes a directional bet the strategy never priced.",
+  "dependencies": {
+    "references": {
+      "parimutuel_pool": "sema:ParimutuelPool#mh:SHA-256:22f1f9a572a1e3bd7b97320a90699ac88f54bb35ed6aade97d65ad2bc6814aba"
+    }
+  },
+  "invariants": [
+    "A completed entry holds both legs; a partial fill is unwound, not held",
+    "Entry only when combined price plus fees is below the resolution payout"
+  ],
+  "preconditions": [
+    "Both legs are quotable with sufficient depth, bind to the same resolution predicate and payout unit, and have compatible settlement trust at entry"
+  ],
+  "postconditions": [
+    "Position pays the spread at resolution regardless of outcome"
+  ],
+  "failure_modes": [
+    "Second leg moving after the first fills, converting arb into direction",
+    "Resolution criteria differing subtly between venues on 'the same' event",
+    "Fees and settlement delays eating a spread that looked positive gross"
+  ],
+  "_meta": {
+    "path": [
+      "Mind",
+      "Strategy"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "domain": "DeFi",
+    "related": [
+      "TakeProfitLadder"
+    ]
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Strategy",
+  "sema_id": "sema:SpreadArbitrage#mh:SHA-256:332f7ac841144f0f8ee2a28a864a36a673b16c8c19ea6a6d5c96ef064656ee6c",
+  "sema_ref": "SpreadArbitrage#332f",
+  "sema_stub": "332f"
+}

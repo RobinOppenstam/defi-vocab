@@ -1,0 +1,47 @@
+{
+  "handle": "GuardedSwap",
+  "gloss": "The approve, quote, bound, execute, verify sequence for a safe swap",
+  "mechanism": "A swap is not one call but a guarded sequence. First {{token_approval}} grants the router exactly what the trade needs. A quote is taken and {{slippage_bound}} converts it into an enforced minimum output; {{tx_deadline}} bounds how long the intent may wait in the mempool. Only then is the swap submitted, and the receipt is checked for the actual fill before any downstream accounting records the trade. Simulating the exact calldata first (dry-run) catches path and decimal errors before real funds move.",
+  "dependencies": {
+    "composes_with": {
+      "token_approval": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0"
+    },
+    "references": {
+      "slippage_bound": "sema:SlippageBound#mh:SHA-256:dfa8cdf06682b1b01a566802f5f8cb8a81d3c8432585690a43bd5b8cc98a26ca",
+      "tx_deadline": "sema:TxDeadline#mh:SHA-256:bd4b10799cd66c9574aa59e000f9798e8e80db9e0048bc51bd781ac0b23988df"
+    }
+  },
+  "invariants": [
+    "Funds only move after allowance, minimum output, and deadline are all in place",
+    "Recorded fill comes from the receipt, not from the quote"
+  ],
+  "preconditions": [
+    "A quotable route exists for the pair"
+  ],
+  "postconditions": [
+    "Trade executed within its declared bounds and recorded from receipt state"
+  ],
+  "failure_modes": [
+    "Recording the quoted amount instead of the executed amount, corrupting PnL accounting",
+    "Re-approving on every trade when a bounded standing allowance was intended, doubling gas",
+    "Omitting or miscomputing the terminal bound from the complete atomic route quote"
+  ],
+  "_meta": {
+    "path": [
+      "Society",
+      "Protocols"
+    ],
+    "ring": 1,
+    "tier": 2,
+    "related": [
+      "GridLadder",
+      "BridgeSettlement"
+    ],
+    "domain": "DeFi"
+  },
+  "sema_layer": "Society",
+  "sema_category": "Protocols",
+  "sema_id": "sema:GuardedSwap#mh:SHA-256:a237f219af1ae4b42beb0c44a8dddaaad491f9f53d01f46760d46161081ab1c7",
+  "sema_ref": "GuardedSwap#a237",
+  "sema_stub": "a237"
+}

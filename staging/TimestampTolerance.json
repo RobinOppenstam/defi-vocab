@@ -1,0 +1,40 @@
+{
+  "handle": "TimestampTolerance",
+  "gloss": "Treat block.timestamp as a coarse clock with proposer-controlled skew",
+  "mechanism": "Block timestamps are asserted by the proposer, not measured. Consensus constrains them only through chain-specific monotonicity and drift rules, so economically sensitive branches must declare what happens at their boundary and tolerate the permitted timestamp choice. Coarse accrual and long phases are usually less sensitive, while auctions and deadlines acknowledge that one allowed timestamp can place a transaction on either side of a cutoff. Timestamp values are never randomness or tie-breakers: whoever influences the number must not thereby choose a winner outside an explicit boundary policy.",
+  "invariants": [
+    "Every economically sensitive time-dependent branch declares boundary semantics and a tolerance appropriate to the chain's timestamp drift.",
+    "No timestamp value, raw or hashed, is used as a randomness source or as a tie-breaker between competing actions."
+  ],
+  "preconditions": [
+    "The chain's permitted timestamp drift and typical block interval are known and recorded alongside the deployment configuration.",
+    "All time-sensitive parameters are expressed in absolute seconds and validated against that drift at configuration time."
+  ],
+  "postconditions": [
+    "Timestamp shifts within the allowed drift cannot create an undeclared economic advantage outside the branch's explicit boundary policy.",
+    "Time comparisons stay correct under irregular block production, including multi-second gaps and empty slots."
+  ],
+  "failure_modes": [
+    "Proposer-chosen cutoff: an auction closing within seconds lets the proposer backdate the closing block, admitting its own late bid while every competing bid is rejected as late.",
+    "Timestamp entropy: deriving a seed from block.timestamp hands the proposer a cheap grinding surface, and it retries candidate values until the draw favors its own position.",
+    "Interval-as-clock drift: computing elapsed time as block count times an assumed block time diverges from real time whenever the chain slows or speeds up, so vesting and reward accrual run at the wrong rate for the whole deviation."
+  ],
+  "_meta": {
+    "path": [
+      "Infrastructure",
+      "Safety"
+    ],
+    "ring": 1,
+    "tier": 1,
+    "domain": "DeFi",
+    "related": [
+      "TxDeadline",
+      "TWAPWindow"
+    ]
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:TimestampTolerance#mh:SHA-256:6ac45d1b39e3ac3f86f616a77c4fc57200490b5f14323972bb1e0b4d21c6737a",
+  "sema_ref": "TimestampTolerance#6ac4",
+  "sema_stub": "6ac4"
+}
