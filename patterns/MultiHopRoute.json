@@ -7,7 +7,7 @@
     "The router holds zero balance of every intermediate token once the transaction returns."
   ],
   "preconditions": [
-    "Every pool on the path is quoted against the same block state used to select the route.",
+    "Every pool on the path is quoted or simulated against one explicitly identified state; the terminal minimum protects execution against later state drift.",
     "Each adjacent pool pair shares exactly one token, forming a connected path from input to output."
   ],
   "postconditions": [
@@ -20,7 +20,7 @@
   ],
   "dependencies": {
     "references": {
-      "slippage_bound": "sema:SlippageBound#mh:SHA-256:62e2ad61a15089792292234396de6e3d27402066d0bde81a250a97adbeb1c10b"
+      "slippage_bound": "sema:SlippageBound#mh:SHA-256:dfa8cdf06682b1b01a566802f5f8cb8a81d3c8432585690a43bd5b8cc98a26ca"
     }
   },
   "_meta": {
@@ -34,5 +34,10 @@
     "related": [
       "GuardedSwap"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Protocols",
+  "sema_id": "sema:MultiHopRoute#mh:SHA-256:b64c37e7139e78ec4a8ccb58a5a5016c427931f3e15d7438a8a6a2afeefb619e",
+  "sema_ref": "MultiHopRoute#b64c",
+  "sema_stub": "b64c"
 }

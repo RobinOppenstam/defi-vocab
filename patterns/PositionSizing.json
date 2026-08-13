@@ -29,5 +29,10 @@
       "GridLadder",
       "DrawdownStop"
     ]
-  }
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Strategy",
+  "sema_id": "sema:PositionSizing#mh:SHA-256:7917d7ed8f9f80b18808cdff918c472f7e49fc892a7835b36a53c465eb40d9d6",
+  "sema_ref": "PositionSizing#7917",
+  "sema_stub": "7917"
 }

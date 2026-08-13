@@ -20,7 +20,7 @@
   ],
   "dependencies": {
     "references": {
-      "multi_hop_route": "sema:MultiHopRoute#mh:SHA-256:ef10e6952801c8a19a1a94548bb7a63aa84bc476a1928e85a0841416381a9da1"
+      "multi_hop_route": "sema:MultiHopRoute#mh:SHA-256:b64c37e7139e78ec4a8ccb58a5a5016c427931f3e15d7438a8a6a2afeefb619e"
     }
   },
   "_meta": {
@@ -35,5 +35,10 @@
       "SpreadArbitrage",
       "FlashLoanGuard"
     ]
-  }
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Strategy",
+  "sema_id": "sema:AtomicArbitrage#mh:SHA-256:12b912997b42023eb768bcf5489150c950282d44bb3b6a6fb86182efba299430",
+  "sema_ref": "AtomicArbitrage#12b9",
+  "sema_stub": "12b9"
 }

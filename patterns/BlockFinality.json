@@ -1,18 +1,18 @@
 {
   "handle": "BlockFinality",
-  "gloss": "Chain-specific confirmation depth before a transaction counts as settled",
-  "mechanism": "Finality is a per-chain policy table, not a constant. Under proof of work, inclusion is probabilistic: the cost of reverting a block falls off geometrically with depth, so a confirmation count is chosen against the value at risk. Under proof of stake, blocks reach deterministic finality only once an epoch is justified and finalized by a supermajority of attestations, while head and safe tags remain revertible. Rollups add a second axis: a sequencer-accepted transaction is soft-confirmed instantly but is only as final as its L1 data batch and, for optimistic chains, its challenge window. Systems credit balances, mint receipt shares, or release bridged funds only once the including block sits at or beyond the configured depth for that chain, and treat anything shallower as provisional state a reorg may erase.",
+  "gloss": "Chain-specific settlement predicate before a transaction counts as final",
+  "mechanism": "Finality is a per-chain settlement policy, not one confirmation constant. Under proof of work, inclusion is probabilistic and a depth is chosen against value at risk. Under proof of stake, policy can require the including checkpoint to be finalized rather than merely counting head blocks. Rollups add settlement conditions such as L1 data inclusion, proof verification, or expiry of an optimistic challenge window. Each supported chain therefore defines an explicit settlement predicate over its consensus and settlement path. Systems credit balances, mint receipt shares, or release bridged funds only after that predicate passes, and treat earlier observations as provisional state that may be reversed.",
   "invariants": [
-    "No balance is credited unless confirmations(tx) >= finality_depth[chain_id] for the chain the transaction landed on.",
-    "finality_depth is explicitly configured for every chain the system accepts value from; no global default is substituted."
+    "No balance is credited unless settlement_predicate[chain_id](tx) passes for the chain and settlement path the transaction used.",
+    "The settlement predicate is explicitly configured for every accepted chain; no global confirmation default is substituted."
   ],
   "preconditions": [
-    "The consensus type, historical reorg depth, and settlement path of each supported chain are known and recorded with its depth setting.",
+    "The consensus type, historical reorg behavior, and settlement path of each supported chain are known and recorded with its settlement predicate.",
     "Block headers and canonical block hashes remain readable long enough to re-verify a crediting block at the configured depth."
   ],
   "postconditions": [
-    "Every settled credit references a block hash that is still canonical at or beyond the configured depth.",
-    "A reorg observed below the depth threshold discards the provisional entry rather than promoting it to settled."
+    "Every settled credit records the block hash and evidence that satisfied the configured settlement predicate.",
+    "A reversal or invalidation observed before settlement discards the provisional entry rather than promoting it to settled."
   ],
   "failure_modes": [
     "Reorg double-spend: funds released at one confirmation on a probabilistic chain are reversed when the block is orphaned, so the bridge has paid out against a transaction that no longer exists and absorbs the loss from reserves.",
@@ -31,5 +31,10 @@
       "BridgeSettlement",
       "TxDeadline"
     ]
-  }
+  },
+  "sema_layer": "Physics",
+  "sema_category": "Dynamics",
+  "sema_id": "sema:BlockFinality#mh:SHA-256:9e3076779bfac165b883de0d8f10244c900c2968f2e63db0bcc1db9138459364",
+  "sema_ref": "BlockFinality#9e30",
+  "sema_stub": "9e30"
 }

@@ -35,5 +35,10 @@
       "VestingSchedule",
       "LPPosition"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:LiquidityMining#mh:SHA-256:87c1a6e8cf9e5aed73ed1a4d5d7e1571377299b692fbd9c60d8dedc41f985a35",
+  "sema_ref": "LiquidityMining#87c1",
+  "sema_stub": "87c1"
 }

@@ -35,5 +35,10 @@
     "related": [
       "DrawdownStop"
     ]
-  }
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Strategy",
+  "sema_id": "sema:CopyTradeRelay#mh:SHA-256:aa78467d18ad8d2d7d937b4f423f48ce0ed8671ad6bd7e87666101722cf01bc6",
+  "sema_ref": "CopyTradeRelay#aa78",
+  "sema_stub": "aa78"
 }

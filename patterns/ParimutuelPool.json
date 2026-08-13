@@ -33,5 +33,10 @@
     "related": [
       "ConstantProductPool"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:ParimutuelPool#mh:SHA-256:22f1f9a572a1e3bd7b97320a90699ac88f54bb35ed6aade97d65ad2bc6814aba",
+  "sema_ref": "ParimutuelPool#22f1",
+  "sema_stub": "22f1"
 }

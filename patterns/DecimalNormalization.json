@@ -3,7 +3,7 @@
   "gloss": "Lift every amount to one scale before any cross-token arithmetic.",
   "mechanism": "On-chain amounts are unscaled integers whose meaning lives entirely in a per-token decimals value: six for USDC, nine for TAO, eighteen for most ERC-20s, and eight for many price feeds. Any expression mixing two tokens, or a token and a price, must lift every operand to one internal scale by multiplying by ten raised to the exponent difference, and only then multiply, divide, or compare. Scaling precedes division and never follows it, because integer division truncates and the discarded remainder cannot be recovered by a later multiply. The scale of an intermediate is part of its type even though the compiler does not track it: a value that leaves a helper without its exponent recorded is indistinguishable from one at any other scale, and adding the two produces a number that is wrong by orders of magnitude with no revert.",
   "invariants": [
-    "Both operands of any cross-token multiplication or comparison carry the same exponent.",
+    "Every operand and intermediate carries an explicit scale and dimension: addition and comparison use a common scale, while multiplication and division account for the resulting exponent.",
     "Scaling multiplication is applied before the division it accompanies, never after."
   ],
   "preconditions": [
@@ -29,5 +29,10 @@
       "TokenBehaviorProbe",
       "OracleAggregation"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Primitives",
+  "sema_id": "sema:DecimalNormalization#mh:SHA-256:9bc0a9d281f83422591f6208f2e7983551342cb7abfec9d3161c60f2a903508f",
+  "sema_ref": "DecimalNormalization#9bc0",
+  "sema_stub": "9bc0"
 }

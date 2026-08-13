@@ -34,5 +34,10 @@
     "references": {
       "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18"
     }
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:FlashLoanGuard#mh:SHA-256:698f3662fa697ab94eecc0617fdc0e7d9d605075dfe0467ecb2d9b6a99528eb6",
+  "sema_ref": "FlashLoanGuard#698f",
+  "sema_stub": "698f"
 }

@@ -29,5 +29,10 @@
       "SlippageBound"
     ],
     "domain": "DeFi"
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Verification",
+  "sema_id": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18",
+  "sema_ref": "OracleFreshness#29f3",
+  "sema_stub": "29f3"
 }

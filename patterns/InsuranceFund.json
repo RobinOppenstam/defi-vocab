@@ -30,5 +30,10 @@
       "CollateralLiquidation",
       "FundingRateAnchor"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:InsuranceFund#mh:SHA-256:6445dd98b3bafd2a7e1ff56654084239efff7db48f4be828704ee90c8f195e46",
+  "sema_ref": "InsuranceFund#6445",
+  "sema_stub": "6445"
 }

@@ -31,5 +31,10 @@
       "TWAPWindow",
       "GridLadder"
     ]
-  }
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Memory",
+  "sema_id": "sema:LookbackWindow#mh:SHA-256:9d0a9ff39566b01ad4e05751007a24f8539e2f364e1b952fa677db57a7736114",
+  "sema_ref": "LookbackWindow#9d0a",
+  "sema_stub": "9d0a"
 }

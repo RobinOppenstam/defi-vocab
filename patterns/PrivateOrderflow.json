@@ -31,5 +31,10 @@
       "SlippageBound",
       "FlashLoanGuard"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:PrivateOrderflow#mh:SHA-256:b0ea909cd6a5b5bc790679ded787bd623530c7661e9860e187c8e503c6a12fa5",
+  "sema_ref": "PrivateOrderflow#b0ea",
+  "sema_stub": "b0ea"
 }

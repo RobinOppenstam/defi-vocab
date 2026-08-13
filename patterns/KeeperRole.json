@@ -29,5 +29,10 @@
       "CollateralLiquidation",
       "ParimutuelPool"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Roles",
+  "sema_id": "sema:KeeperRole#mh:SHA-256:3e4b48363559c7b84ede198b9e73ec03fe0752caa4a117dd57a1e09f15584e1d",
+  "sema_ref": "KeeperRole#3e4b",
+  "sema_stub": "3e4b"
 }

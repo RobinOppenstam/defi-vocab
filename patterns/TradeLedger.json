@@ -1,17 +1,17 @@
 {
   "handle": "TradeLedger",
   "gloss": "Append every fill immutably and derive PnL and exposure as views.",
-  "mechanism": "Every fill is written once as an immutable row: timestamp, venue, instrument, side, price, filled size, fee, gas paid, transaction hash, and the intent id that caused it. No field is ever updated in place; corrections arrive as new rows carrying a reversal marker, so the sequence stays a complete causal history from signal to settlement. Position, average entry, realized and unrealized PnL, and per-strategy exposure are computed by folding the log, and any cache stores the log offset it was computed from so it can be invalidated and rebuilt from zero. Reconciliation replays on-chain receipts against the ledger and flags rows whose recorded price, size, or fee disagrees with the chain, surfacing exactly the drift a mutable position table would have absorbed silently.",
+  "mechanism": "Every fill is written once as an immutable row: timestamp, venue, instrument, side, price, filled size, fee, gas paid, transaction hash, and the intent id that caused it. No field is ever updated in place; corrections arrive as new rows carrying a reversal marker, so the sequence stays a complete causal history from signal to settlement. Position, average entry, and realized PnL are computed by folding the log. Unrealized PnL and current marked exposure additionally name a versioned price snapshot, source, and as-of time; they are reproducible from the ledger plus that explicit snapshot, never from fills alone. Any cache stores both the log offset and mark version it used. Reconciliation replays on-chain receipts against the ledger and flags rows whose recorded price, size, or fee disagrees with the chain.",
   "invariants": [
     "Ledger rows are append-only; no field of a written fill is mutated or deleted.",
-    "Every derived metric equals the fold of the ledger prefix it names and recomputes to the same value."
+    "Every derived metric names its ledger prefix and, when marked values are involved, its price snapshot; recomputation from those inputs yields the same value."
   ],
   "preconditions": [
     "Each order carries an intent id that is written onto every fill it produces.",
     "Fill writes are idempotent under transaction hash so replays cannot double-count."
   ],
   "postconditions": [
-    "Current position and PnL are reproducible from the log alone with no external state.",
+    "Current position and realized PnL are reproducible from the log; unrealized PnL is reproducible from the log plus its explicitly versioned mark snapshot.",
     "Any discrepancy against on-chain receipts localizes to a specific row and intent."
   ],
   "failure_modes": [
@@ -93,5 +93,10 @@
         "description": "tx_hash of the row this correction reverses"
       }
     }
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Data Structures",
+  "sema_id": "sema:TradeLedger#mh:SHA-256:72240b2d35984b6ca9d74865c070aeea18751fe3e099a447ddb4aab6fe187c0c",
+  "sema_ref": "TradeLedger#7224",
+  "sema_stub": "7224"
 }

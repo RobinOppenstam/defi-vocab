@@ -29,5 +29,10 @@
       "HealthFactor",
       "LiquidationBuffer"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:KinkedInterestModel#mh:SHA-256:fd2b7ea3342c1d5c77bed98d0539d006d554f469c88999a5d73866c04bd8ea41",
+  "sema_ref": "KinkedInterestModel#fd2b",
+  "sema_stub": "fd2b"
 }

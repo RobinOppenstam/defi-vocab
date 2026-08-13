@@ -20,7 +20,7 @@
   ],
   "dependencies": {
     "references": {
-      "price_impact_budget": "sema:PriceImpactBudget#mh:SHA-256:8a2e7ee2515f875cb635529f0c31c005b53a9c5902fcf958bfc6f25dd83e7633"
+      "price_impact_budget": "sema:PriceImpactBudget#mh:SHA-256:eca4c9b9bd5da9f973498b107b563352d2967f4a8b9d2523ee0c2fde98950268"
     }
   },
   "_meta": {
@@ -35,5 +35,10 @@
       "TWAPWindow",
       "GridLadder"
     ]
-  }
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Strategy",
+  "sema_id": "sema:TWAPExecution#mh:SHA-256:9f972bc256f7e2d7e5a9ace4b9e67e0585d9d7944a0b52be2baf50c3509b1a82",
+  "sema_ref": "TWAPExecution#9f97",
+  "sema_stub": "9f97"
 }

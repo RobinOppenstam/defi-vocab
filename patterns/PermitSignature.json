@@ -34,5 +34,10 @@
     "related": [
       "MicropaymentGate"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Protocols",
+  "sema_id": "sema:PermitSignature#mh:SHA-256:cff9882592784da49bf2447cf6eeb2d3106cb9453e1c208bf1a12984e4b7844e",
+  "sema_ref": "PermitSignature#cff9",
+  "sema_stub": "cff9"
 }

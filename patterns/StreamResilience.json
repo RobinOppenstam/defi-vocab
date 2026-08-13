@@ -31,5 +31,10 @@
       "LiquidationCascadeSignal",
       "RpcRedundancy"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Primitives",
+  "sema_id": "sema:StreamResilience#mh:SHA-256:96aa360cfcf181c2032fa3fbc41efb5730235aaecc36949c11c7e8bbcb2abd4f",
+  "sema_ref": "StreamResilience#96aa",
+  "sema_stub": "96aa"
 }

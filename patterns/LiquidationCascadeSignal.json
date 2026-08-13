@@ -29,5 +29,10 @@
       "CollateralLiquidation",
       "DrawdownStop"
     ]
-  }
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Inference",
+  "sema_id": "sema:LiquidationCascadeSignal#mh:SHA-256:eca76ed40f6abb65fa2aa1a29edd352520753c6bad311eca56ffb2324c6b4ea3",
+  "sema_ref": "LiquidationCascadeSignal#eca7",
+  "sema_stub": "eca7"
 }

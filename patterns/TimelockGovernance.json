@@ -1,7 +1,7 @@
 {
   "handle": "TimelockGovernance",
   "gloss": "Queue every privileged change publicly so users can exit before it binds.",
-  "mechanism": "Privileged calls are never executed directly. A proposal is hashed over target, value, calldata, and salt, queued with an eta, and executable only in the window between eta and eta plus grace, after which it expires and must be requeued. The delay is not ceremony: it is the exit window, the interval in which a holder who rejects the new parameters can unwind, so its length must exceed the time needed to close the largest position the protocol supports. Two properties make it real. Execution must recompute the hash of the call being made and match it against the queued entry, so calldata cannot be substituted after review. And the delay parameter itself must be reachable only through the delay. Any retained path that reaches the same privileged functions reduces the guarantee to the trust assumptions of that path.",
+  "mechanism": "Privileged calls are never executed directly. A proposal is hashed over target, value, calldata, and salt, queued with an eta, and executable only in the window between eta and eta plus grace, after which it expires and must be requeued. The delay is an observation and response window, not a guarantee of market liquidity: its declared policy should cover the protocol-controlled time needed to request withdrawal, repay, or begin an exit under the parameters in force. Execution recomputes the hash of the call being made and matches it against the queued entry, so calldata cannot be substituted after review. The delay parameter itself is reachable only through the delay. Any retained path that reaches the same privileged functions reduces the guarantee to the trust assumptions of that path.",
   "invariants": [
     "No privileged parameter change executes in the block in which it was proposed.",
     "The executed call hashes to the same target, value, and calldata that were queued."
@@ -10,7 +10,7 @@
     "The timelock is the sole holder of every privileged role on the protocol contracts."
   ],
   "postconditions": [
-    "Between queueing and execution, every affected position can be closed under the parameters in force at queue time."
+    "Between queueing and execution, protocol rules do not newly block the declared exit or risk-reduction actions; external market liquidity is not guaranteed."
   ],
   "failure_modes": [
     "Same-block governance: a proposal that can be created, voted, and executed atomically lets borrowed voting weight drain the treasury before any holder observes the proposal.",
@@ -28,5 +28,10 @@
     "related": [
       "EmergencyPause"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Governance",
+  "sema_id": "sema:TimelockGovernance#mh:SHA-256:5cb8822be2b427da8f46ea7ef04e94a63eb6f8f729d3e811e1677f4d36eeff88",
+  "sema_ref": "TimelockGovernance#5cb8",
+  "sema_stub": "5cb8"
 }

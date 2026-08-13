@@ -31,5 +31,10 @@
       "LiquidationCascadeSignal",
       "SpreadArbitrage"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:FundingRateAnchor#mh:SHA-256:136bfacde65b2565785e15d6e56631544914792dfe6330d45e9e15f54ea725da",
+  "sema_ref": "FundingRateAnchor#136b",
+  "sema_stub": "136b"
 }

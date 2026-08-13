@@ -29,5 +29,10 @@
       "TimelockGovernance",
       "FlashLoanGuard"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Governance",
+  "sema_id": "sema:VotingSnapshot#mh:SHA-256:4e7517951d083b121434023fedc366bdebebc8e1b34ae8f8355826c094937a00",
+  "sema_ref": "VotingSnapshot#4e75",
+  "sema_stub": "4e75"
 }

@@ -15,7 +15,7 @@
     "A probe amount of the token and a scratch address are available"
   ],
   "postconditions": [
-    "Token classified: standard, fee-on-transfer, rebasing, or non-standard"
+    "A versioned behavior profile records independent flags for return semantics, transfer deltas, balance drift, hooks, and any unsupported behavior observed by the probe."
   ],
   "failure_modes": [
     "Probe passing at deploy while the token's fee switch activates later",
@@ -33,5 +33,10 @@
     "related": [
       "ShareInflationGuard"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Verification",
+  "sema_id": "sema:TokenBehaviorProbe#mh:SHA-256:9c9cd8a87da2b5da76f720f4436d9cd64c5216fea141786c29569d4892db072e",
+  "sema_ref": "TokenBehaviorProbe#9c9c",
+  "sema_stub": "9c9c"
 }

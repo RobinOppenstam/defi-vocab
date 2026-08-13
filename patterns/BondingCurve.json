@@ -34,5 +34,10 @@
     "related": [
       "ShareInflationGuard"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:BondingCurve#mh:SHA-256:ace7a468ea0fdc35b43cb7c298264e51f6ce4327cd30305eb1fcab4757e3b229",
+  "sema_ref": "BondingCurve#ace7",
+  "sema_stub": "ace7"
 }

@@ -29,5 +29,10 @@
       "ConstantProductPool",
       "KinkedInterestModel"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Governance",
+  "sema_id": "sema:ProtocolFeeSwitch#mh:SHA-256:b072299e52f9d0434114dbe941cb3bc8a27e4d3bfab30dcad04b7caefa880342",
+  "sema_ref": "ProtocolFeeSwitch#b072",
+  "sema_stub": "b072"
 }

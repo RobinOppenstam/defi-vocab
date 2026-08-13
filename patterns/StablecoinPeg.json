@@ -11,7 +11,7 @@
     "A price source independent of the issuer's own quote is available."
   ],
   "postconditions": [
-    "A deviation beyond the tolerated band downgrades the asset's accounting weight and blocks new exposure until the peg is restored."
+    "The peg assessment exposes observed price, redemption conditions, backing model, and deviation state so each consumer can apply its declared exposure policy."
   ],
   "failure_modes": [
     "Reflexive death spiral: redemption mints the governance token, the mint depresses its price, the lower price weakens perceived backing, and supply and price collapse together within days, as roughly forty billion dollars of UST demonstrated.",
@@ -30,5 +30,10 @@
       "OracleAggregation",
       "FundingRateAnchor"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:StablecoinPeg#mh:SHA-256:ee6f4b0e88c49b335087f2181fbceb7e12061e9d06307d2b3d7d4c30cff7e2f9",
+  "sema_ref": "StablecoinPeg#ee6f",
+  "sema_stub": "ee6f"
 }

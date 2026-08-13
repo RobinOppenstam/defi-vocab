@@ -31,5 +31,10 @@
       "GridLadder",
       "TxDeadline"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:IntentDeduplication#mh:SHA-256:4c9e7487d94e37f9516171b06f8225080d0afcc340882f0b703922d3b10d5353",
+  "sema_ref": "IntentDeduplication#4c9e",
+  "sema_stub": "4c9e"
 }

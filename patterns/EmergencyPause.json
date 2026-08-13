@@ -1,20 +1,20 @@
 {
   "handle": "EmergencyPause",
   "gloss": "Halt a coherent set of entrypoints during an exploit, with a way back.",
-  "mechanism": "A flag is read by a modifier on state-changing entrypoints and set by a narrow guardian role that can halt but neither unpause nor move value; the resume path sits with slower governance, so a compromised guardian can stall the system but not capture it. The design work is scope, not the flag. A pause is a selective removal of actions, and removing some while leaving others live rewrites the balance of power between counterparties who were previously symmetric. Entrypoints must therefore be grouped into sets that remain coherent under partial availability: anything that lets one party act on another must be halted together with the defense against it. Every scope leaves an unconditional path to withdraw principal, and the flag carries an expiry so a halt decays to open unless governance renews it.",
+  "mechanism": "A flag is read by a modifier on state-changing entrypoints and set by a narrow guardian role that can halt but neither unpause nor move value; the resume path sits with slower governance, so a compromised guardian can stall the system but not capture it. The design work is scope, not the flag. A pause is a selective removal of actions, and removing some while leaving others live rewrites the balance of power between counterparties who were previously symmetric. Entrypoints must therefore be grouped into sets that remain coherent under partial availability: anything that lets one party act on another must be halted together with the defense against it. Recovery and exit paths remain available only when they have been shown not to traverse the vulnerable accounting or transfer path. A bounded review deadline forces renewal or escalation, but expiry never opens the system automatically; independent governance resumes only after validating accumulated state and the repaired path.",
   "invariants": [
-    "A pause never blocks a user's path to withdraw principal already deposited.",
+    "Every entrypoint capable of reaching the suspected vulnerable path is halted; only independently verified safe recovery or exit paths remain callable.",
     "The role that can pause can neither unpause nor transfer value."
   ],
   "preconditions": [
     "Every state-changing entrypoint is assigned to a pause set before deployment."
   ],
   "postconditions": [
-    "The flag clears at expiry unless governance explicitly renews the halt."
+    "The system remains paused until an independent resume authority validates accumulated state and explicitly reopens the affected pause set."
   ],
   "failure_modes": [
     "Asymmetric halt: freezing deposits and repayments while liquidations stay open leaves borrowers unable to defend positions that keepers are still free to seize.",
-    "Permanent freeze: a pause with no expiry and no independent resume path is a rug wearing the shape of a safety feature, because withdrawals simply never reopen.",
+    "Unbounded freeze: a pause with no review deadline, recovery plan, or independent resume path can strand users indefinitely even after the vulnerable path is repaired.",
     "Unguarded resume: unpausing without invalidating state accumulated during the halt replays stale orders and stale oracle answers at prices that stopped being valid hours earlier."
   ],
   "_meta": {
@@ -29,5 +29,10 @@
       "ReentrancyLock",
       "KeeperRole"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:EmergencyPause#mh:SHA-256:42923f6d3ea20d87cc4cbfcd844d5a4c0b850314fc93ee2b7499e5b0485e7a15",
+  "sema_ref": "EmergencyPause#4292",
+  "sema_stub": "4292"
 }

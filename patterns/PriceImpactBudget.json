@@ -1,16 +1,16 @@
 {
   "handle": "PriceImpactBudget",
   "gloss": "Reject or split trades whose own size would move the pool past a cap.",
-  "mechanism": "Impact is the trade's own footprint on the curve, and it is computable before submission: for a {{constant_product_pool}} the executed average price against spot is a closed form in trade size over reserve depth, so the penalty grows superlinearly with the ratio of input to available liquidity and is fully known ex ante. The budget is a policy ceiling applied at that moment, rejecting or resizing any order whose predicted impact exceeds a configured fraction of mid price. This is orthogonal to a bound on realized output, which fires only after execution and cannot separate self-inflicted movement from movement caused by other traders in the same block. When a size exceeds the ceiling, the remedy is decomposition: split across venues or across blocks so each child pays a smaller penalty and depth replenishes between fills.",
+  "mechanism": "Impact is the trade's own footprint on the curve, and it is computable before submission: for a {{constant_product_pool}} the executed average price against spot is a closed form in trade size over reserve depth, so the penalty grows superlinearly with the ratio of input to available liquidity and is known for an identified reserve state. The budget is a policy ceiling applied to the aggregate planned execution against that state, rejecting or resizing any order whose predicted impact exceeds a configured fraction of mid price. Children sharing a parent intent, venue, and liquidity window are evaluated together; splitting creates capacity only across independent venues or after a refreshed state shows that depth replenished. This is orthogonal to a bound on realized output, which fires at execution and also protects against other traders moving the state.",
   "invariants": [
-    "No order is submitted whose predicted impact exceeds the configured ceiling.",
+    "No parent execution is submitted when the aggregate predicted impact of its children against the same liquidity state exceeds the configured ceiling.",
     "Predicted impact is computed from reserves read in the same block as the submission decision."
   ],
   "preconditions": [
     "Pool reserves and the fee tier are readable before the order is built."
   ],
   "postconditions": [
-    "An oversized order is either resized below the ceiling or decomposed into child orders each below it."
+    "An oversized execution is resized, routed across independent liquidity, or deferred until a refreshed state demonstrates sufficient replenishment."
   ],
   "failure_modes": [
     "Depth blindness: sizing from a spot quote instead of reserves omits the superlinear term, so a trade that looks marginal at the top of the book executes tens of percent worse.",
@@ -33,5 +33,10 @@
     "related": [
       "SlippageBound"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:PriceImpactBudget#mh:SHA-256:eca4c9b9bd5da9f973498b107b563352d2967f4a8b9d2523ee0c2fde98950268",
+  "sema_ref": "PriceImpactBudget#eca4",
+  "sema_stub": "eca4"
 }

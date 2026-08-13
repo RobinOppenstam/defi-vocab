@@ -1,16 +1,16 @@
 {
   "handle": "TWAPWindow",
   "gloss": "Price averaging window sized by the cost to manipulate it",
-  "mechanism": "A time-weighted average price smooths point-in-time manipulation by making an attacker hold a distorted price for the whole window, paying arbitrage losses every block. The window length is a security parameter, not a convenience: too short and one or two blocks of distortion pass through; too long and the average lags real moves, feeding stale prices into downstream checks. Size it so the cost of sustaining distortion across the window exceeds the value the attacker can extract, and still validate the result with {{oracle_freshness}} before irreversible use.",
+  "mechanism": "A time-weighted average price smooths point-in-time manipulation by integrating price over time: a short, large distortion can have the same contribution as a longer, smaller one. The window raises manipulation cost because an attacker must supply enough magnitude-times-duration while arbitrage and liquidity work against the distortion, but it does not require control for every block in the window. Window length is a security parameter: too short and one or two blocks can dominate; too long and the average lags real moves. Size it from pool depth, observation cadence, feasible distortion, and value at risk, then validate the result with {{oracle_freshness}} before irreversible use.",
   "invariants": [
-    "Manipulating the average requires sustaining the distorted price for the full window",
+    "The accepted average is bounded against an explicit manipulation budget over the window, accounting for both distortion magnitude and duration.",
     "The averaged price is still freshness-checked before irreversible use"
   ],
   "preconditions": [
     "Cumulative price observations are recorded on-chain"
   ],
   "postconditions": [
-    "Downstream consumers read a manipulation-resistant average"
+    "Downstream consumers either receive an average that satisfies the configured manipulation and freshness policy or halt."
   ],
   "failure_modes": [
     "Window short enough to manipulate within one block on a low-liquidity pool",
@@ -34,5 +34,10 @@
     "references": {
       "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:29f3bcc6195a7e977934957ef72bd4299ace125d82480d5adb2af3451fd1cb18"
     }
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Verification",
+  "sema_id": "sema:TWAPWindow#mh:SHA-256:81ae11682b987bae763ed997a401065050b9141afe8542b35bd5afded9ad27ed",
+  "sema_ref": "TWAPWindow#81ae",
+  "sema_stub": "81ae"
 }

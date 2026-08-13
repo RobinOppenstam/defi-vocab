@@ -29,5 +29,10 @@
       "GridLadder",
       "PositionSizing"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Primitives",
+  "sema_id": "sema:GasAccounting#mh:SHA-256:5a4e5cbdcc7288e883d2651e9c6360a730e049584f0b2e3cc72eb5cda5044f5f",
+  "sema_ref": "GasAccounting#5a4e",
+  "sema_stub": "5a4e"
 }

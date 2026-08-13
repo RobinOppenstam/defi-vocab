@@ -29,5 +29,10 @@
       "FlashLoanGuard",
       "ShareInflationGuard"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:ReentrancyLock#mh:SHA-256:3fb5082815f70fa124af7828b80d7c0b2738e2e7dabaa7f64e012ab64ac386c4",
+  "sema_ref": "ReentrancyLock#3fb5",
+  "sema_stub": "3fb5"
 }

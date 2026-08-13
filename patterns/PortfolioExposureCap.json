@@ -1,9 +1,9 @@
 {
   "handle": "PortfolioExposureCap",
   "gloss": "Aggregate caps above per-trade sizing, since correlated positions are one.",
-  "mechanism": "Per-trade {{position_sizing}} bounds the loss of one position under the assumption that positions fail independently. Correlation voids that assumption: ten separately sized longs across assets that co-move are one position wearing ten tickers, and the portfolio's true worst case is their sum rather than their maximum. The cap layer sits above sizing and tests each candidate entry against aggregate limits per asset, per correlation cluster or sector, and on total gross and net exposure, all computed from live marks rather than entry marks, so a position that doubles consumes twice the budget it was admitted with. An entry breaching any level is rejected or trimmed to the remaining headroom regardless of its individual expected value, and clusters are re-derived periodically because correlation regimes converge toward one under stress.",
+  "mechanism": "Per-trade {{position_sizing}} bounds the loss of one position under the assumption that positions fail independently. Correlation voids that assumption: ten separately sized longs across assets that co-move are one position wearing ten tickers, and the portfolio's true worst case is their sum rather than their maximum. The cap layer sits above sizing and tests each candidate entry against aggregate limits per asset, per correlation cluster or sector, and on total gross and net exposure, all computed from live marks rather than entry marks. An entry breaching any level is rejected or trimmed to remaining headroom. Existing positions are monitored continuously or on a declared cadence; a mark-driven breach blocks new risk and triggers a bounded reduction or rebalance policy rather than pretending the admission gate can prevent market movement. Clusters are re-derived periodically because correlation regimes converge toward one under stress.",
   "invariants": [
-    "Aggregate exposure per asset, per cluster, and in total stays at or below its configured cap when measured at current marks.",
+    "A mark-driven breach cannot authorize new risk: it is detected on the declared monitoring cadence and enters an explicit reduction or rebalance state.",
     "No order is submitted whose post-fill exposure would breach any active cap at any level."
   ],
   "preconditions": [
@@ -11,7 +11,7 @@
     "Live marks are available for all held assets at evaluation time."
   ],
   "postconditions": [
-    "Each accepted entry records the headroom it consumed at every cap level, and each rejection records the specific level that bound it."
+    "Each accepted entry records the headroom it consumed, each rejection records the binding level, and each observed breach records its remediation state."
   ],
   "failure_modes": [
     "Correlation collapse: clusters calibrated in calm markets separate assets that in a drawdown move as one, so caps that looked diversified permitted a concentrated bet that only reveals itself when everything gaps the same direction.",
@@ -35,5 +35,10 @@
       "WalletIsolation",
       "DrawdownStop"
     ]
-  }
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Strategy",
+  "sema_id": "sema:PortfolioExposureCap#mh:SHA-256:90738d348b73358d3d800c5245965cb20a469f987de9a8e7cb628c8c97f4432a",
+  "sema_ref": "PortfolioExposureCap#9073",
+  "sema_stub": "9073"
 }

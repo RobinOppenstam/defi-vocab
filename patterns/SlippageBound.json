@@ -15,7 +15,7 @@
   "failure_modes": [
     "Zero or near-zero minimum silently accepts any execution price",
     "Tolerance applied to a stale or manipulated quote, making the bound meaningless",
-    "Per-hop bounds forgotten on multi-hop routes, guarding only the final leg"
+    "Terminal bound omitted or derived from only the final leg instead of the composed whole-path quote, leaving earlier route impact unprotected."
   ],
   "_meta": {
     "path": [
@@ -29,5 +29,10 @@
       "OracleFreshness"
     ],
     "domain": "DeFi"
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:SlippageBound#mh:SHA-256:dfa8cdf06682b1b01a566802f5f8cb8a81d3c8432585690a43bd5b8cc98a26ca",
+  "sema_ref": "SlippageBound#dfa8",
+  "sema_stub": "dfa8"
 }

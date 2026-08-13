@@ -31,5 +31,10 @@
       "GuardedSwap",
       "GasAccounting"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Primitives",
+  "sema_id": "sema:MulticallBatch#mh:SHA-256:5508b55fae193d038407b0f684798d804b40d301d9f8e3303da218ccb499dd5a",
+  "sema_ref": "MulticallBatch#5508",
+  "sema_stub": "5508"
 }

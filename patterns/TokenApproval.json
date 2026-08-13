@@ -30,5 +30,10 @@
       "BridgeSettlement"
     ],
     "domain": "DeFi"
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Protocols",
+  "sema_id": "sema:TokenApproval#mh:SHA-256:3caa3221c267b8cbfd373fe43091c9a41035a771c900d95ca00ea8f736fef0e0",
+  "sema_ref": "TokenApproval#3caa",
+  "sema_stub": "3caa"
 }

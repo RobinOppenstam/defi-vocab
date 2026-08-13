@@ -1,7 +1,7 @@
 {
   "handle": "OracleAggregation",
   "gloss": "Take the median of independently fresh, normalized feeds or halt.",
-  "mechanism": "Each configured feed is read on its own, lifted to a common scale using that feed's decimals, and admitted only after passing {{oracle_freshness}} against its own timestamp and round identifier. Surviving answers are sorted and reduced by median, or by a mean trimmed at both tails, so a single source's influence is bounded by its count rather than by its magnitude: an answer of any size shifts the result at most to its neighbor, and moving the output at all requires controlling a majority of live feeds. Aggregation is gated on a quorum of survivors. Below quorum the call reverts rather than degrading to whatever remains, because a silent narrowing to one survivor turns the aggregate into precisely the single point of failure it was built to eliminate.",
+  "mechanism": "Each configured feed is read on its own, lifted to a common scale using that feed's decimals, and admitted only after passing {{oracle_freshness}} against its own timestamp and round identifier. Surviving answers are sorted and reduced by median, or by a mean trimmed at both tails, so a single source's influence is bounded by its rank rather than by its magnitude. For a median, one bad feed can move the output within the interval set by neighboring honest order statistics, while arbitrary control of the result requires enough compromised live feeds to cross the configured quorum or median threshold. Aggregation is gated on a quorum of survivors. Below quorum the call reverts rather than degrading to whatever remains, because a silent narrowing to one survivor turns the aggregate into precisely the single point of failure it was built to eliminate.",
   "invariants": [
     "The aggregate is a median or trimmed mean over at least the configured quorum of feeds that passed freshness.",
     "Every feed answer is normalized to a common scale before it is compared or ranked."
@@ -34,5 +34,10 @@
       "TWAPWindow",
       "DecimalNormalization"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Verification",
+  "sema_id": "sema:OracleAggregation#mh:SHA-256:109cdb693844188b4a4bed05f929ffcbebf582a2200848f6177e20a1dbcc9ce1",
+  "sema_ref": "OracleAggregation#109c",
+  "sema_stub": "109c"
 }

@@ -35,5 +35,10 @@
     "related": [
       "OracleAggregation"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Verification",
+  "sema_id": "sema:BridgeQuorumValidation#mh:SHA-256:33f0fa2ee58b28c30970a79daafedb3d0d32718ccec0688b31e91b8c2a3d4f3e",
+  "sema_ref": "BridgeQuorumValidation#33f0",
+  "sema_stub": "33f0"
 }

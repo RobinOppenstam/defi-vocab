@@ -33,5 +33,10 @@
     "related": [
       "TakeProfitLadder"
     ]
-  }
+  },
+  "sema_layer": "Mind",
+  "sema_category": "Strategy",
+  "sema_id": "sema:SpreadArbitrage#mh:SHA-256:332f7ac841144f0f8ee2a28a864a36a673b16c8c19ea6a6d5c96ef064656ee6c",
+  "sema_ref": "SpreadArbitrage#332f",
+  "sema_stub": "332f"
 }

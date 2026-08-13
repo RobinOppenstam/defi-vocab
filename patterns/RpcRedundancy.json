@@ -31,5 +31,10 @@
       "OracleAggregation",
       "StreamResilience"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Primitives",
+  "sema_id": "sema:RpcRedundancy#mh:SHA-256:b6e544aa73e1db6e29954dca1e4ba5fd6301d7ef51ceed14f8bc8b7ccaa7f3b1",
+  "sema_ref": "RpcRedundancy#b6e5",
+  "sema_stub": "b6e5"
 }

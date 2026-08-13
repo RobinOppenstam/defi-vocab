@@ -17,8 +17,8 @@
   ],
   "_meta": {
     "path": [
-      "Physics",
-      "Time"
+      "Infrastructure",
+      "Safety"
     ],
     "ring": 1,
     "tier": 1,
@@ -26,5 +26,10 @@
       "GuardedSwap"
     ],
     "domain": "DeFi"
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:TxDeadline#mh:SHA-256:bd4b10799cd66c9574aa59e000f9798e8e80db9e0048bc51bd781ac0b23988df",
+  "sema_ref": "TxDeadline#bd4b",
+  "sema_stub": "bd4b"
 }

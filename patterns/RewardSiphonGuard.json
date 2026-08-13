@@ -35,5 +35,10 @@
     "related": [
       "ShareInflationGuard"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:RewardSiphonGuard#mh:SHA-256:75a64c2004c3dbd7613271db5498e332f2266595138f553d57d7a5f88800acd8",
+  "sema_ref": "RewardSiphonGuard#75a6",
+  "sema_stub": "75a6"
 }

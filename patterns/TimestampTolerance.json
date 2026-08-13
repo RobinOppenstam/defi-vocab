@@ -21,8 +21,8 @@
   ],
   "_meta": {
     "path": [
-      "Physics",
-      "Primitives"
+      "Infrastructure",
+      "Safety"
     ],
     "ring": 1,
     "tier": 1,
@@ -31,5 +31,10 @@
       "TxDeadline",
       "TWAPWindow"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:TimestampTolerance#mh:SHA-256:6ac45d1b39e3ac3f86f616a77c4fc57200490b5f14323972bb1e0b4d21c6737a",
+  "sema_ref": "TimestampTolerance#6ac4",
+  "sema_stub": "6ac4"
 }

@@ -31,5 +31,10 @@
       "KeeperRole",
       "EmergencyPause"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:HeartbeatWatchdog#mh:SHA-256:a78fedd93dc4327a8b1f6dbf6d97c48b04031a849e5b7bafd62d6e45b0cfd9bb",
+  "sema_ref": "HeartbeatWatchdog#a78f",
+  "sema_stub": "a78f"
 }

@@ -11,7 +11,7 @@
     "Start, cliff, and duration are fixed at grant and are not writable afterward."
   ],
   "postconditions": [
-    "Circulating supply at any block equals minted supply minus the unreleased balance of all schedules.",
+    "For each schedule, allocation equals released amount plus remaining escrowed amount, subject only to explicitly recorded revocation or recovery events.",
     "A beneficiary's claimable amount is a pure function of block timestamp and prior withdrawals."
   ],
   "failure_modes": [
@@ -31,5 +31,10 @@
       "DelegatedStake",
       "TimelockGovernance"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:VestingSchedule#mh:SHA-256:fb7ff40de845a90aba5d3b958799123b58567be44182412f8f9a39a75d91220b",
+  "sema_ref": "VestingSchedule#fb7f",
+  "sema_stub": "fb7f"
 }

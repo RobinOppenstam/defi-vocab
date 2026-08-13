@@ -1,16 +1,16 @@
 {
   "handle": "ShareInflationGuard",
   "gloss": "Stop first-depositor share-price poisoning in pooled vaults",
-  "mechanism": "Pooled vaults price shares as assets divided by supply, and an attacker who is first in can mint one wei of shares, donate assets directly to the vault, and inflate the share price so later depositors round down to zero shares. The guard closes the empty-vault window: mint an initial dead-shares allotment to a burn address, enforce a minimum first deposit, and price deposits off internal accounting rather than raw token balances so donations cannot move the exchange rate.",
+  "mechanism": "Pooled vaults price shares as assets divided by supply, and an attacker who is first in can mint one wei of shares, donate assets directly to the vault, and inflate the share price so later depositors round down to zero shares. The guard closes the empty-vault window with virtual or dead shares, a minimum initial state, and accounting that prevents unsolicited transfers from moving the exchange rate. Every deposit path previews its rounded share output and rejects a nonzero deposit that would mint zero shares; callers may also set a minimum-share bound to protect against state changes before execution.",
   "invariants": [
     "Share price cannot be moved by direct token transfers to the vault",
-    "No depositor can receive zero shares for a nonzero deposit"
+    "Every accepted nonzero deposit mints a nonzero number of shares; a deposit that would round to zero is rejected."
   ],
   "preconditions": [
     "Vault tracks assets via internal accounting, not raw balanceOf"
   ],
   "postconditions": [
-    "First and later depositors face the same effective share price"
+    "First and later deposits use the same declared exchange-rate and rounding policy, with zero-share deposits rejected."
   ],
   "failure_modes": [
     "Dead shares sized too small relative to asset decimals, leaving the attack profitable",
@@ -29,5 +29,10 @@
       "ConstantProductPool",
       "FlashLoanGuard"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:ShareInflationGuard#mh:SHA-256:86c0393b39ff16c60ccb3be91aa64ffb9349afb2017de3c8597e8303d72b28a0",
+  "sema_ref": "ShareInflationGuard#86c0",
+  "sema_stub": "86c0"
 }

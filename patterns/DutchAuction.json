@@ -31,5 +31,10 @@
       "CollateralLiquidation",
       "KeeperRole"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:DutchAuction#mh:SHA-256:92bc8e3dbc294fba493aed8cfe5a7cd4cc5fc75e5e101e108fb504840654cf36",
+  "sema_ref": "DutchAuction#92bc",
+  "sema_stub": "92bc"
 }

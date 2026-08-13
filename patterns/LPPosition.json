@@ -1,7 +1,7 @@
 {
   "handle": "LPPosition",
   "gloss": "Provide two-sided liquidity: sell volatility for fees, net of divergence.",
-  "mechanism": "Depositing both assets into a {{constant_product_pool}} mints a claim on a fixed fraction of reserves; as the price ratio moves, the pool rebalances the depositor into the depreciating asset, so the position is structurally short realized volatility and long fee flow. The accounting identity is exit value minus the value of the identical initial basket held unpooled over the same interval. That difference, divergence loss, is deterministic in the ending price ratio and independent of the path taken to reach it. The position clears only when accrued fees exceed that term, so a fee APR quoted against deposited notional carries no information without its paired loss. Narrowing the range concentrates reserves into a band, multiplying fee share per unit of capital while forcing full conversion into one asset the moment price leaves the band.",
+  "mechanism": "A full-range fungible position in a {{constant_product_pool}} owns a pro-rata claim on total reserves; as the price ratio moves, the pool rebalances the depositor toward the depreciating asset, making the position structurally short realized volatility and long fee flow. A concentrated-liquidity position is different: it owns a configured amount of liquidity only over its price range, not a fixed fraction of all pool reserves, and its token composition follows range-specific accounting. Both models are benchmarked against the identical entry basket held unpooled over the same interval. For a fee-free full-range constant-product position, divergence versus holding is determined by the ending price ratio; fees, active-range changes, reinvestment, and path-dependent liquidity usage must be accounted separately. Narrowing the range can increase fee share per unit of capital while causing full conversion into one asset outside the band.",
   "invariants": [
     "Position performance is measured against the same basket held unpooled over the identical interval.",
     "Reported yield is net of realized divergence loss, never gross fee accrual."
@@ -33,5 +33,10 @@
     "related": [
       "DelegatedStake"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:LPPosition#mh:SHA-256:caa49c21da690ad494fa23e147daf830962e4b9c31c177ab310aa107818e0ffa",
+  "sema_ref": "LPPosition#caa4",
+  "sema_stub": "caa4"
 }

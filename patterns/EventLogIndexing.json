@@ -115,5 +115,10 @@
       "TradeLedger",
       "BlockFinality"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Data Structures",
+  "sema_id": "sema:EventLogIndexing#mh:SHA-256:9f10f9faa79521727d78fcadd58e857f7dfda2e11d743e27e5322396e65cd778",
+  "sema_ref": "EventLogIndexing#9f10",
+  "sema_stub": "9f10"
 }

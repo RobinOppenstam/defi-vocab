@@ -31,5 +31,10 @@
       "TokenApproval",
       "GasAccounting"
     ]
-  }
+  },
+  "sema_layer": "Infrastructure",
+  "sema_category": "Safety",
+  "sema_id": "sema:WalletIsolation#mh:SHA-256:93ed2202b77b892a11bfa62d0e5de0ea46bbaff9762a5e5c527429bc5926bc1f",
+  "sema_ref": "WalletIsolation#93ed",
+  "sema_stub": "93ed"
 }

@@ -33,5 +33,10 @@
       "GuardedSwap"
     ],
     "domain": "DeFi"
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Protocols",
+  "sema_id": "sema:BridgeSettlement#mh:SHA-256:d2baeed7ca8229ad254ad272d22334992d2520232d342dd4d16a874bf1e9b382",
+  "sema_ref": "BridgeSettlement#d2ba",
+  "sema_stub": "d2ba"
 }

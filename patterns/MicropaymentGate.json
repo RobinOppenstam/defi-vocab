@@ -29,5 +29,10 @@
       "BridgeSettlement",
       "TokenBehaviorProbe"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Protocols",
+  "sema_id": "sema:MicropaymentGate#mh:SHA-256:a2da2898dbe9886e30ecc04307472cd183d3bf846766492966247a8ed6ae1c59",
+  "sema_ref": "MicropaymentGate#a2da",
+  "sema_stub": "a2da"
 }

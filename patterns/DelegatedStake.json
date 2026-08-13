@@ -34,5 +34,10 @@
       "BridgeSettlement",
       "KinkedInterestModel"
     ]
-  }
+  },
+  "sema_layer": "Society",
+  "sema_category": "Economics",
+  "sema_id": "sema:DelegatedStake#mh:SHA-256:20a1e64d4368d11af9ecabe8cb35b200f42b56be06040e3ec93a76aff9e0e4da",
+  "sema_ref": "DelegatedStake#20a1",
+  "sema_stub": "20a1"
 }
