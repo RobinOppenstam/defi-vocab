@@ -42,14 +42,14 @@ sema package defi.db \
   --output-dir dist/defi-0.1.0 \
   --name defi \
   --version 0.1.0 \
-  --github-repo <owner>/defi-vocab
+  --github-repo RobinOppenstam/defi-vocab
 ```
 
 Upload both generated files unchanged to the published GitHub release `v0.1.0`. Consumers then
 install the release manifest, not a branch or a repository URL:
 
 ```bash
-sema install https://github.com/<owner>/defi-vocab/releases/latest/download/library.json
+sema install https://github.com/RobinOppenstam/defi-vocab/releases/latest/download/library.json
 sema use defi
 ```
 
