@@ -4,7 +4,7 @@
   "mechanism": "Stakes on each outcome accumulate in per-outcome pools; odds are implied by the pool ratio rather than quoted by a bookmaker, so the market cannot be arbitraged against the house \u2014 participants trade against each other. At resolution an {{oracle_freshness}}-validated feed settles the outcome, the protocol takes its fee from the losing pool, and winners withdraw their stake plus a pro-rata share of what remains. Claims are pull-based so settlement cost stays constant regardless of participant count.",
   "dependencies": {
     "references": {
-      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:ee42452e62f117cfafd83e65ec0504c5554f628908c9157145ecfa8436c3f359"
+      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:9a45df120ea9a93f437c58bf3d14394f0898fbc375499488957d0b2609d17f01"
     }
   },
   "invariants": [
@@ -36,7 +36,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:ParimutuelPool#mh:SHA-256:5e8173e56e53e6a9c23d5c074d32301fd80ac16336379b0911ffa1663861f3ba",
-  "sema_ref": "ParimutuelPool#5e81",
-  "sema_stub": "5e81"
+  "sema_id": "sema:ParimutuelPool#mh:SHA-256:bb08d6228dfbddb65169beb6571f71414be204504b3d46b6679ffc901b3e6fc0",
+  "sema_ref": "ParimutuelPool#bb08",
+  "sema_stub": "bb08"
 }

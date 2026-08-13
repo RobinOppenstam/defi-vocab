@@ -1,9 +1,10 @@
 {
   "handle": "GuardedSwap",
   "gloss": "The approve, quote, bound, execute, verify sequence for a safe swap",
-  "mechanism": "A swap is not one call but a guarded sequence. First {{token_approval}} grants the router exactly what the trade needs. A quote is taken and {{slippage_bound}} converts it into an enforced minimum output; {{tx_deadline}} bounds how long the intent may wait in the mempool. Only then is the swap submitted, and the receipt is checked for the actual fill before any downstream accounting records the trade. Simulating the exact calldata first (dry-run) catches path and decimal errors before real funds move.",
+  "mechanism": "A swap is not one call but a guarded sequence. First {{token_approval}} grants the router exactly what the trade needs. A quote is taken and {{slippage_bound}} converts it into an enforced minimum output; {{tx_deadline}} bounds how long the intent may wait in the mempool. Only then is the swap submitted, and a {{state_audit}} checks the receipt and observed balance changes against the expected fill before any downstream accounting records the trade. Simulating the exact calldata first (dry-run) catches path and decimal errors before real funds move.",
   "dependencies": {
     "composes_with": {
+      "state_audit": "sema:StateAudit#mh:SHA-256:63cfd2311667bd0cf3634a23d7c6bb15018d7903ec89e6f5453a827251d7a43c",
       "token_approval": "sema:TokenApproval#mh:SHA-256:5606e4b457b5a719ba3dcb909f4fbce2a58d94a8f3aca80eb5f747d0cd354ce1"
     },
     "references": {
@@ -41,7 +42,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Protocols",
-  "sema_id": "sema:GuardedSwap#mh:SHA-256:0104861135fd26aa89b209f2a89ca16684da2b566b9b4fbbb0287a3b3da5afcc",
-  "sema_ref": "GuardedSwap#0104",
-  "sema_stub": "0104"
+  "sema_id": "sema:GuardedSwap#mh:SHA-256:764a9d8edd8f90f68ab8dfab4ec1eb46e0ddb233bdc916b1c8cb98cc642c25c1",
+  "sema_ref": "GuardedSwap#764a",
+  "sema_stub": "764a"
 }

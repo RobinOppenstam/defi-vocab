@@ -1,10 +1,13 @@
 {
   "handle": "BridgeSettlement",
   "gloss": "Treat a cross-chain transfer as an async message with fees, minimums, and a refund path",
-  "mechanism": "A bridge transfer is not a transaction but a conversation: quote the interchain fee and gas payment first, enforce the route's minimum amount, grant {{token_approval}} to the bridge contract, dispatch, then poll message status until the destination chain confirms delivery. Until confirmation the transfer is in flight, not done \u2014 downstream steps (staking, swapping on the destination) must wait on settlement. Every dispatch must name a refund recipient that can actually recover funds if delivery fails; an unrecoverable refund path is a burn.",
+  "mechanism": "A bridge transfer is not a transaction but a conversation: quote the interchain fee and gas payment first, enforce the route's minimum amount, grant {{token_approval}} to the bridge contract, dispatch, then track an explicit {{state_transition}} until the destination chain confirms delivery. Until confirmation the transfer is in flight, not done \u2014 downstream steps (staking, swapping on the destination) must wait on settlement. Every dispatch must name a refund recipient that can actually recover funds if delivery fails; an unrecoverable refund path is a burn.",
   "dependencies": {
     "composes_with": {
       "token_approval": "sema:TokenApproval#mh:SHA-256:5606e4b457b5a719ba3dcb909f4fbce2a58d94a8f3aca80eb5f747d0cd354ce1"
+    },
+    "references": {
+      "state_transition": "sema:StateTransition#mh:SHA-256:bdc0c1988a26e15a4e90bb79b214e4bebe630bc53f758ca67c6e1148aa802686"
     }
   },
   "invariants": [
@@ -36,7 +39,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Protocols",
-  "sema_id": "sema:BridgeSettlement#mh:SHA-256:4e6e4ee0389ecae1d092a01e323390d59f92aa045202c3608dc40c2fd3aad0c1",
-  "sema_ref": "BridgeSettlement#4e6e",
-  "sema_stub": "4e6e"
+  "sema_id": "sema:BridgeSettlement#mh:SHA-256:3394f9bc66609eb469cc45f8b62b9f96e07980ac964319a0b615ddc6a4bee4f3",
+  "sema_ref": "BridgeSettlement#3394",
+  "sema_stub": "3394"
 }

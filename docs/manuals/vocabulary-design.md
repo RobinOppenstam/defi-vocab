@@ -5,8 +5,8 @@
      in `patterns/*.json` and design commentary in
      `data/design_critique.json`. -->
 
-_Patterns covered: 62 (from `patterns/`)_
-_Commentary entries in sidecar: 62 (from `data/design_critique.json`)_
+_Patterns covered: 80 (from `patterns/`)_
+_Commentary entries in sidecar: 80 (from `data/design_critique.json`)_
 
 This manual is the design reference for the Sema DeFi Vocabulary. For each pattern, it shows the machine-checkable spec (mechanism, invariants, pre/postconditions, failure modes) alongside the design commentary: why it exists, why it sits where it does, whether it could be removed, how it's used across contexts, its design tensions and tradeoffs, critique, and where it sits in its family.
 
@@ -246,9 +246,257 @@ themselves; rewrite them around the semantic risk and run the placement test.
 ---
 
 ## Patterns
-## Infrastructure (26)
+## Physics (1)
 
-### Infrastructure/Data Structures (2)
+### Physics/Primitives (1)
+
+### Lock#95c2
+
+`Physics` · `Primitives` · R0 · T1
+
+**Gloss.** Mutual exclusion enforcement
+
+**Mechanism.**
+
+> A synchronization primitive that enforces exclusive access to a resource. At most one holder may access the protected resource at any time. The holder must explicitly release the lock to allow others to acquire it.
+
+**Invariants.**
+- Exclusivity: At most one holder at any time.
+- Acquire-before-access: Protected resource cannot be touched without holding the lock.
+- Release-after-use: Holder must release after completing the critical section.
+
+**Preconditions.**
+- Shared resource exists
+- Contending parties can communicate
+
+**Postconditions.**
+- Exactly one party holds exclusive access
+- Other contenders are blocked or queued
+
+**Failure modes.**
+- Deadlock: Holder crashes or hangs without releasing, blocking all other contenders indefinitely.
+- Priority Inversion: High-priority contender blocked by low-priority holder.
+
+#### Design
+
+**Why it exists.** Mutual exclusion is the atomicity floor every concurrent protocol depends on. Without a shared word for 'at most one holder at a time,' each downstream pattern re-invents mutex semantics locally and distributed systems fragment on subtle disagreements (is it reentrant? can it be stolen? what owns the release right?). Lock pins the minimal mechanism as an exact taxonomic anchor; specializations still state their own binding contracts.
+
+**Why Physics.** mutual exclusion is a substrate atomicity primitive (kernel/hardware)
+
+**Can it be removed?** No. Lock is the conceptual floor for single-holder exclusion primitives. `Mutex` currently pins an exact `extends` parent at Lock and would be left dangling by removal. Counting semaphores and shared-reader modes are related coordination families, not kinds of this K=1 contract.
+
+**Intended use.** single-holder exclusive access to a protected resource.
+
+**Future uses.** any mutual-exclusion primitive with at most one current holder.
+
+**Broad-use contexts.** in-memory mutexes, exclusive distributed locks, advisory file locks, database row locks, exclusive write locks.
+
+**Broad-use intersection (review hypothesis).** acquire operation, release operation and an at-most-one-holder guarantee.
+
+**Varies (descendant territory).** fencing tokens, reentrancy, deadlock detection, timeouts, ownership transfer and wait-queue discipline.
+
+**Extension shape.** `Mutex` currently declares an exact `extends` relationship to Lock and adds token and fencing mechanics. `ReentrantLock`, `FairLock` and exclusive `DistributedLock` are valid prospective specializations; counting semaphores and shared-reader locks are not K=1 descendants.
+
+**Design tensions.**
+- Substrate vs authored: Lock is placed in Physics on the view that atomicity is a hardware-level given (two holders cannot simultaneously modify the same word). In practice, every Lock users touch is engineered — the kernel or database provides the primitive. The library takes the substrate framing because the property is the point; the implementation is a specialization detail.
+- Fairness vs throughput: the mechanism is silent on contention ordering. Fair queuing, priority-inherited, and preemptable locks are all compatible with the spec — each has different liveness failure modes.
+- Explicit release vs timeout: 'Release-after-use' assumes cooperative holders. In adversarial or crash-prone settings you need leases, fencing tokens, or timeouts — none of which Lock itself provides. Descendants carry that complexity.
+
+**Tradeoffs.**
+- Strong safety (exclusivity) costs liveness: a holder crash blocks the resource until external recovery intervenes.
+- Single-object atomicity costs throughput — the protected region serializes writers by construction.
+- Minimal acquire/release interface costs expressivity: read-write, reentrant, and hierarchical locks are all separate descendants rather than parameters.
+
+**Critique (diagnostic, not contract requirements).**
+- The 'resource' in the mechanism is underspecified — byte, record, abstract object? Granularity matters for cost profiles and the mechanism is silent.
+- Adjudicated 2026-08-03 using the requested Linux precedent: base locking promises exclusion, not fairness. Starvation and convoying arise from wait-queue and scheduler policy and belong to fair, queued or priority-aware descendants; the caution remains useful, but their omission from the parent failure list is deliberate.
+- Acquisition semantics (blocking vs try-acquire vs timed-acquire) are not specified — every descendant re-invents the call surface.
+
+**In the family.** The atomicity primitive at the bottom of the contention-handling stack. `Mutex` records an exact cited Lock version as its `extends` parent and restates its own K=1, fencing and token contracts; no contract inheritance is implied. Lock is conceptually paired with `StateLock` (Society layer: two-party atomic state fusion). `Backoff`, `Cooldown`, and `Throttle` compose with Lock to handle contention behavior at a layer above the exclusion guarantee itself.
+
+---
+
+## Infrastructure (41)
+
+### Infrastructure/Data Structures (11)
+
+### Audit#be97
+
+`Infrastructure` · `Data Structures` · R0 · T1
+
+**Gloss.** Verification of conformance
+
+**Mechanism.**
+
+> A structured record produced by a verification event: the artifact naming what was checked, who checked it, when, the inputs and outputs, and the decision reached. Distinct from the verb 'to audit' — this Noun is the durable output that downstream callers consume and reference. Used as {{state}}-grounded evidence when disputes over {{system}} behavior arise.
+
+**Invariants.**
+- Immutability: Audit logs cannot be altered once written.
+- Completeness: All checked items must have a verdict.
+
+**Preconditions.**
+- Target {{system}} exists and is accessible
+
+**Postconditions.**
+- Audit report generated
+- Pass/Fail status assigned
+
+#### Design
+
+**Why it exists.** Verification without a durable record is theater — you can't cite a verdict you didn't persist. Audit (the noun) names the structured record of a verification event, which makes state changes groundable ('by Audit#123 we know X was checked, and the verdict was Y'). Without it, downstream code has no way to reference past verifications, only to re-run them.
+
+**Why Infrastructure.** structured record of a verification event — Noun artifact
+
+**Can it be removed?** Non-removable if verifications need to be cite-able. You could replace it with ad-hoc log formats, but the whole value of Audit is the structured contract — who, what, when, inputs, outputs, verdict. Without the contract, downstream patterns can't reason about audits, only about freeform logs.
+
+**Intended use.** process of verifying conformance of system state/behavior to specifications.
+
+**Future uses.** any compliance-verification act.
+
+**Broad-use contexts.** financial audits, security audits, compliance audits, code audits, scientific-reproduction audits, process audits.
+
+**Broad-use intersection (review hypothesis).** target, specifications to check against, verification process, conformance judgment.
+
+**Varies (descendant territory).** scope (full vs spot), independence requirement, frequency, retention.
+
+**Extension shape.** `FinancialAudit`, `SecurityAudit`, `CompliantAudit`, `IndependentAudit`.
+
+**Design tensions.**
+- Immutability (invariant) vs error correction — if an audit turns out to have been wrong, you can't fix it in place; you have to produce a new audit and hope downstream callers pick it up.
+- Completeness (invariant: all checked items must have a verdict) vs partial audits — real audits often terminate early when the first problem is severe enough; the invariant forbids that shape.
+- Durable record vs storage cost — audits grow without bound, and the pattern has no built-in retention policy.
+
+**Tradeoffs.**
+- Gains: cite-able verification events, groundable state changes, explicit provenance for decisions downstream.
+- Gives up: the ability to 'fix' an audit in place; the immutability invariant is correct for integrity but punitive when mistakes are later discovered.
+
+**Critique (diagnostic, not contract requirements).**
+- The distinction between Audit (noun) and AuditTrail (a series of events) is important but subtle; many callers conflate them, eroding the clarity the split was meant to provide.
+- No freshness semantics — an audit from a month ago has the same standing as one from today, even though relevance typically decays.
+- The 'verdict' field is binary-shaped in many implementations, which doesn't capture 'partially compliant' or 'compliant with caveats' — the pattern could specify a richer verdict structure.
+- `Audit` at R0T1 is a Noun (the audit artifact/process). `SpotAudit` (covered in batch 5) is the Verb+process. Borderline — `Audit` as Noun might have Verb-mechanism drift. Worth checking.
+
+**In the family.** The durable-output sibling of AuditTrail (the sequence of audits) and Check (the verification verb). Produces artifacts that Witness, Decision, and State changes reference. Compare with Assessment (which is also a structured verdict artifact, but from a qualitative critique rather than a verification). Audit is binary/structured-verdict; Assessment is qualitative/recommendation-shaped.
+
+**Supersedes (prior versions).**
+- `Audit#4044`
+
+---
+
+### Condition#b480
+
+`Infrastructure` · `Data Structures` · R0 · T1
+
+**Gloss.** Interface for patterns that evaluate to a boolean truth-value
+
+**Mechanism.**
+
+> A marker interface (Trait). Patterns implementing 'Condition' MUST provide an evaluation logic that returns a strict Boolean (True/False) based on provided context.
+
+**Invariants.**
+- Boolean Output: Result must be binary.
+- Decidability: Must always return a value (or error), never hang.
+
+**Failure modes.**
+- Ambiguity: Returning 'Maybe' or probabilistic float where Boolean is required.
+
+#### Design
+
+**Why it exists.** Control flow depends on predicates — yes/no questions. Condition is the marker interface that names the contract: the pattern has an evaluation returning a strict Boolean, and it must terminate. Without this contract, patterns used as conditions can return Maybe, probabilistic floats, or hang — all of which break control-flow semantics downstream.
+
+**Why Infrastructure.** Trait interface for predicates — data
+
+**Can it be removed?** Very thin — a trait/marker rather than a rich pattern. Could be replaced by 'any callable returning bool,' but the named Condition earns a place in the type system and documentation. Removes it and you lose the handle for 'things that act as predicates.'
+
+**Intended use.** marker interface (Trait) for patterns that evaluate to Boolean.
+
+**Future uses.** any pattern usable as a predicate.
+
+**Broad-use contexts.** feature flags, guard clauses, assertions, invariants, preconditions, postconditions, match predicates, filter criteria.
+
+**Broad-use intersection (review hypothesis).** an evaluation logic returning Boolean; context input for the evaluation.
+
+**Varies (descendant territory).** complexity of evaluation (literal true vs. complex predicate), side-effect profile, caching, evaluation cost, parameterization.
+
+**Extension shape.** `SimpleCondition`, `CompositeCondition`, `AsyncCondition`, `StatefulCondition`.
+
+**Design tensions.**
+- Binary output (invariant) vs graded reality — the world isn't binary; forcing Boolean output erases the uncertainty that was there.
+- Decidability (must always return) vs honest computation — some questions are genuinely undecidable or require unbounded compute; the invariant forbids those responses.
+- Strict Boolean vs actionable nuance — 'accept with warnings' is often what's wanted; Condition rules that out.
+
+**Tradeoffs.**
+- Gains: clean control-flow semantics, predictable composition (conditions compose with &&/||), enforced termination.
+- Gives up: expressiveness. The Boolean discipline is correct for control flow and too blunt for decisions that should carry uncertainty forward.
+
+**Critique (diagnostic, not contract requirements).**
+- Ambiguity failure mode (returning Maybe or probabilistic float) is structurally easy to commit — the invariant is a type-system discipline the pattern can't enforce on its own.
+- Decidability is a strong invariant; halting problem considerations apply. In practice patterns set a timeout and error on unbounded evaluation.
+- Marker interfaces are a weak abstraction — they say 'this implements X' without supplying the implementation. The real content is in whatever implements Condition.
+- Condition is a Trait (as §3.18 proposes for Meta/Global/Subject/Creative). The existing mechanism text already says "A marker interface (Trait)" — confirming this is the right treatment for genuinely dimensional/typing patterns.
+- Examined, unchanged. Exemplary: it declares the marker-interface role explicitly, its two invariants are the implementer obligations and both are decidable, its failure mode is structural, and the optional `timeout_ms` property backs the Decidability invariant. This is the precedent `Protocol` was brought to.
+
+**In the family.** Foundational control-flow primitive, paired with Boolean, Branch, and If/Else/Switch. Every Check, Validate, and Guard pattern implements Condition. Compare with Predicate — same shape, different framing. Compare with Criteria — Criteria is a set of Conditions evaluated together.
+
+---
+
+### Decision#b140
+
+`Infrastructure` · `Data Structures` · R1 · T1
+
+**Gloss.** Irrevocable selection from a set of options
+
+**Mechanism.**
+
+> The cognitive act of committing to a specific {{option}} after weighing alternatives. It transforms a set of possibilities into a single committed trajectory using {{select}}. Unlike a simple filter, a Decision implies the resolution of ambiguity and the assumption of consequences.
+
+**Invariants.**
+- Selection: Must choose exactly one option from the available set.
+- Irrevocability: Once made, the decision cannot be unmade without a new Decision process.
+
+#### Design
+
+**Why it exists.** A first-class artifact for 'a committed choice, with its consequences acknowledged.' Without a named Decision type, every Gate-like pattern returns an ad-hoc enum and downstream code does not know whether a response represents 'we chose proceed' or 'we passed through.' Decision makes the commitment explicit, addressable, and auditable.
+
+**Why Infrastructure.** committed-choice artifact — data
+
+**Can it be removed?** No. Decision is Gate's output type; every flow-control primitive in the library lands its verdict here. Removing would collapse the verification stack's type distinctions — Status (Check), Score (Judge), Boolean (Validate), Decision (Gate) — each of which encodes different semantics.
+
+**Intended use.** the committed choice resulting from selection — an irrevocable selection artifact.
+
+**Future uses.** any "committed choice" result-noun.
+
+**Broad-use contexts.** policy decisions, medical decisions, strategic decisions, resource-allocation decisions, decision-trees (output leaves), governance decisions.
+
+**Broad-use intersection (review hypothesis).** the specific chosen option, reference to deliberation context, commitment semantic.
+
+**Varies (descendant territory).** reversibility, precedent-setting power, audit trail, confidence of decision.
+
+**Extension shape.** `IrrevocableDecision`, `PrecedentDecision`, `AuditedDecision`.
+
+**Design tensions.**
+- Selection vs process: the mechanism conflates Decision-as-artifact with Decision-making-as-process. A caller holding a Decision has the outcome but not necessarily the reasoning chain — auditability requires a separate Provenance attached by convention, not by the pattern.
+- Irrevocability vs reversibility: Once made, the decision cannot be unmade — but many real decisions are revisable (rate-limit recomputation, context shifts). The pattern's answer is that revisiting requires a new Decision, not unwinding the old — cleaner semantically, harder operationally.
+- Three-state (proceed/halt/debt) vs the Status three-state (Verified/Falsified/Unknown): both use three values but mean different things. Readers routinely conflate them. The library treats them as genuinely distinct — Decision is operational, Status is epistemic.
+
+**Tradeoffs.**
+- Typed artifact buys routability (downstream systems can dispatch on Decision values) at the cost of forcing callers to import the enum and handle all three branches.
+- Irrevocability invariant simplifies reasoning (a Decision once made is stable) but rigidifies adaptive systems that want to revise in-flight.
+- Single-selection (must choose exactly one option) excludes plural or weighted decisions — tender/approve-partial, approve-subset — those need a richer pattern like `Allocation`.
+
+**Critique (diagnostic, not contract requirements).**
+- Stale decisions and options that disappear after selection are lifecycle diagnostics. Their meaning depends on a caller-supplied validity window and option source, so they belong in commentary or a time-bound Decision descendant rather than being added merely to populate failure_modes.
+- 'Debt' appears in Gate's mechanism but not in Decision's — the obligation semantics live implicitly between the two. The Decision pattern does not define what holding a debt-marked Decision means or requires of the holder.
+- The Select reference (`uses {{select}}`) implies Decision is the output of a selection act. But Decision is also used for opportunistic commits where no select step happens (a Gate's passthrough on proceed). The mechanism is ambiguous about whether Decision without a select history is valid.
+- §3.18 flagged Decision as Noun-with-Verb-mechanism. The §3.11-style rewrite preserves Decision as the artifact (committed choice) and lets `Decide` (if minted) be the Verb.
+
+**In the family.** Output of `Gate` and downstream artifact for every flow-control primitive in the library. Three-state semantics (proceed / halt / debt) distinguish it from `Status` (Check's three-state: Verified / Falsified / Unknown), `Boolean` (Validate's), and `Score` (Judge's). `DocumentedOverride` pairs with debt-marked Decisions at hard seams.
+
+**Supersedes (prior versions).**
+- `Decision#acfb`
+- `Decision#7fdf`
+
+---
 
 ### EventLogIndexing#9f10
 
@@ -307,6 +555,216 @@ themselves; rewrite them around the semantic risk and run the placement test.
 - The ordering triple is chain-local; multi-chain consumers must include chain identity in the storage key outside this single-chain card.
 
 **In the family.** Feeds TradeLedger and bridge monitoring; BlockFinality supplies a chain-specific settlement policy.
+
+---
+
+### Metric#aa99
+
+`Infrastructure` · `Data Structures` · R0 · T1
+
+**Gloss.** Definition of a quantitative property and its value semantics
+
+**Mechanism.**
+
+> A definition of a quantitative property. It identifies the target property, the rule used to derive its values, and the value schema that makes those values interpretable. Applying the definition produces readings; observed values and their context are recorded separately rather than changing the definition.
+
+**Invariants.**
+- Quantitative Output: `value_schema` admits only numbers or finite structures whose leaves are numbers, and declares the units, range, or dimensions needed to interpret them.
+
+#### Design
+
+**Why it exists.** Optimization, monitoring and evaluation need to agree on what a number means before they compare values. Metric names that definition: the target property, derivation rule and quantitative value schema. Keeping the definition separate from a reading prevents objective functions from acquiring arbitrary timestamps and prevents observed values from floating free of their interpretation.
+
+**Why Infrastructure.** portable definition of quantitative meaning — data
+
+**Can it be removed?** No. Five current definition consumers reference Metric directly, and MetricReading binds every realized value back to it. Agent, Aesthetics, ExchangeRate, Optimize and Risk need the definition rather than a timestamped observation; removing the concept would force each family to redefine its quantitative semantics locally.
+
+**Intended use.** definition of a quantitative property and the schema that gives its values meaning.
+
+**Future uses.** any portable quantitative-measure definition.
+
+**Broad-use contexts.** latency and throughput definitions, business KPIs, scientific quantities, health indicators, financial measures, ML objectives, game scoring rules.
+
+**Broad-use intersection (review hypothesis).** target property, derivation rule, quantitative value schema with enough unit/range/dimension information to interpret outputs.
+
+**Varies (descendant territory).** scalar vs finite numeric structure, units and ranges, aggregation rule, raw vs derived values, subject domain.
+
+**Extension shape.** `LatencyMetric`, `BusinessKPI`, `HealthMetric`, `CompositeMetric`, `StreamingMetric`.
+
+**Design tensions.**
+- Quantitative vs qualitative — Metric requires numerical output or a finite numerical structure. Qualitative judgments need a different representation or an explicit scoring rule that accepts the information loss.
+- Portable definition vs local instrumentation — a metric definition can travel across systems, while data availability and collection methods differ. The derivation rule must be stable enough to identify the metric without prescribing one deployment.
+- Defined proxy vs valid construct — a metric can be perfectly computable and still measure the wrong property. Construct validity belongs to the caller's choice of metric; the parent can make the proxy explicit but cannot make it good.
+
+**Tradeoffs.**
+- Gains: definition-bound comparison, shared value semantics, and a stable target for optimization and monitoring.
+- Gives up: a free-floating number cannot qualify. Callers must name how it was derived and how its structure is interpreted.
+
+**Critique (diagnostic, not contract requirements).**
+- Adjudicated 2026-08-03. The former mechanism described a definable quantitative measure while required fields `[name, value, unit, timestamp]` described one observation. It therefore made every objective definition timestamped and every reading responsible for redefining its metric.
+- The split is definition versus realized value, not parent versus child. `extends` now asserts exact IS_A; a MetricReading is produced under a Metric definition rather than being a kind of that definition, so the new card uses an ordinary reference and no specialization edge.
+- The prior critique said no schema existed even though the card required four fields. That statement was factually stale. The actual defect was that the existing schema belonged to a reading. Metric now contracts the three things its broad-use intersection already named: target property, derivation rule and quantitative value schema.
+- Goodhart's law is not an intrinsic failure of a definition: it arises when a caller turns a proxy into an optimization target. It remains a failure mode on Optimize rather than being copied onto every Metric.
+
+**In the family.** Foundational quantitative-definition primitive. `MetricReading` is a realized value under a Metric; `Score` is a normalized evaluative result; `Measurement` is the substrate act that extracts information; `Datum` is an uninterpreted fact; `Signal` transports information. Current direct definition users include Agent, Aesthetics, ExchangeRate, Optimize and Risk.
+
+**Supersedes (prior versions).**
+- `Metric#8895`
+- `Metric#977d`
+
+---
+
+### Option#134b
+
+`Infrastructure` · `Data Structures` · R1 · T1
+
+**Gloss.** A discrete, executable alternative
+
+**Mechanism.**
+
+> A discrete, actionable alternative within a decision space. An Option must be fully specified (executable) and mutually exclusive from other options in the same set. It represents a valid path for state transition.
+
+**Invariants.**
+- Fully specified: an Option is executable as written, not a direction requiring further choice.
+- Mutually exclusive: selecting one Option in a set excludes the others in that set.
+
+#### Design
+
+**Why it exists.** Decision spaces need discrete units. Option names the fully-specified, mutually-exclusive alternative within a decision. Without it, decisions blur between 'things to consider' and 'paths you can take.'
+
+**Why Infrastructure.** discrete actionable alternative — data
+
+**Can it be removed?** Very thin. Could be folded into Choice or Alternative, but the mutual-exclusivity requirement distinguishes Option from looser Alternative. Hard to argue against keeping it as a slot.
+
+**Intended use.** discrete, actionable alternative within a decision space — mutually exclusive.
+
+**Future uses.** any "one of several paths" selection unit.
+
+**Broad-use contexts.** product selection, policy choices, architectural alternatives, game move options, medical treatment alternatives, financial product choices.
+
+**Broad-use intersection (review hypothesis).** executable specification, mutual exclusivity with other options in set.
+
+**Varies (descendant territory).** cost/benefit data attached, dependencies among options, reversibility.
+
+**Extension shape.** `CostedOption`, `ReversibleOption`, `PreconditionalOption`.
+
+**Design tensions.**
+- Mutual exclusivity vs overlapping choices — real decisions sometimes have overlapping options that the pattern forbids.
+- Fully-specified vs explore-options — agents exploring a space have partial options; the pattern requires commitment to full specification.
+- Discrete vs continuous — Option is atomic; continuous decision spaces need different representations.
+
+**Tradeoffs.**
+- Gains: decision discipline, mutual-exclusivity for clean choice.
+- Gives up: flexibility. Real decisions often have graded, overlapping, or continuous alternatives.
+
+**Critique (diagnostic, not contract requirements).**
+- Applied 2026-07-25, from the queued tranche. `required` included `predicted_outcome`, which the intersection does not name — it asks only for 'executable specification, mutual exclusivity with other options in set'. Many options are weighed without a forecast attached, and the Varies line puts 'cost/benefit data attached' in descendant territory. Dropped from required, kept as a property.
+- DISAGREEING with the queued note on the second point, which said the mechanism's two prose requirements were 'invariants in all but placement' and left them alone because 'promoting them would restate the mechanism'. Restating is the point. A requirement in a mechanism is prose a consumer may read; a requirement in `invariants` is a contract a consumer must satisfy, and this review has found the same displacement on `Causation`, `Dampen`, `Discover`, `Parsimony` and `Verification` — in every case the claim was already written and simply not in the field that makes it enforceable. Consistency argues for promoting here too, and mutual exclusivity is plainly checkable.
+
+**In the family.** Foundational decision primitive paired with Choice (the act), Decision (the outcome), and Criteria (how to choose). Compare with Alternative — Option is mutually-exclusive; Alternative is looser.
+
+**Supersedes (prior versions).**
+- `Option#b099`
+
+---
+
+### State#4f25
+
+`Infrastructure` · `Data Structures` · R0 · T1
+
+**Gloss.** System condition at time T
+
+**Mechanism.**
+
+> The stored information representing the current {{condition}} of a {{system}}.
+
+**Invariants.**
+- Persistence: State remains constant unless acted upon.
+- Uniqueness: At time T, the system has exactly one State.
+
+#### Design
+
+**Why it exists.** Current condition of a system must have a representation. State names it. Foundational — every stateful system needs this slot.
+
+**Why Infrastructure.** system condition at time T — data
+
+**Can it be removed?** Non-removable. The pattern is thin because the concept is so basic.
+
+**Intended use.** stored information representing a system's condition at time T.
+
+**Future uses.** any persistent representation of system condition.
+
+**Broad-use contexts.** in-memory object state, database rows, session state, workflow state, agent beliefs, machine configuration, app UI state, ML model weights.
+
+**Broad-use intersection (review hypothesis).** representation content (what), temporal validity (when).
+
+**Varies (descendant territory).** persistence medium, mutation semantics (mutable/immutable/versioned), access protocol, consistency model, serialization format.
+
+**Extension shape.** `PersistedState`, `DistributedState`, `VersionedState`, `ImmutableState`, `EncryptedState`.
+
+**Design tensions.**
+- Persistence invariant (unless acted upon) vs observer effects — observation sometimes changes state.
+- Uniqueness (exactly one State at time T) vs distributed systems — in distributed systems, different nodes may see different states simultaneously.
+- State vs history — State is now; History is past; distinction blurs in time-sensitive systems.
+
+**Tradeoffs.**
+- Gains: foundational slot for system condition.
+- Gives up: little — unavoidable primitive.
+
+**Critique (diagnostic, not contract requirements).**
+- Very thin.
+- Uniqueness is wrong for distributed systems where state is consensus-dependent.
+- No failure modes listed.
+
+**In the family.** Foundational primitive paired with Event (the change unit), Snapshot (state at time), and StateTransition (the change). Compare with Context — State is system condition; Context is ambient situation.
+
+---
+
+### System#f8eb
+
+`Infrastructure` · `Data Structures` · R0 · T1
+
+**Gloss.** Complex whole of interacting parts
+
+**Mechanism.**
+
+> A set of interacting or interdependent component parts forming a complex/intricate whole. Systems have boundaries, structure, and purpose (or function) expressed in their interactions.
+
+#### Design
+
+**Why it exists.** Complex wholes with interacting parts, boundaries, purpose — the pattern names this at the most general level. Foundational primitive for any discussion of systemic properties.
+
+**Why Infrastructure.** complex whole of interacting parts — data
+
+**Can it be removed?** Non-removable. Most architecture patterns reference System as the container.
+
+**Intended use.** complex whole of interacting parts with boundaries, structure, purpose.
+
+**Future uses.** any coherent-whole abstraction.
+
+**Broad-use contexts.** software systems, biological systems, social systems, ecological systems, economic systems, legal systems, mental systems.
+
+**Broad-use intersection (review hypothesis).** component parts, interactions, boundary definition, purpose/function.
+
+**Varies (descendant territory).** hierarchical vs flat, closed vs open, static vs dynamic, observability.
+
+**Extension shape.** `ClosedSystem`, `AdaptiveSystem`, `HierarchicalSystem`, `EmergentSystem`.
+
+**Design tensions.**
+- Boundary definition vs openness — systems have boundaries; some are porous.
+- Purpose vs emergence — some systems have designed purpose, others emerge without it.
+- Components vs relationships — System includes both; the pattern doesn't prioritize.
+
+**Tradeoffs.**
+- Gains: general framing for systemic analysis.
+- Gives up: almost nothing.
+
+**Critique (diagnostic, not contract requirements).**
+- Very thin mechanism.
+- Conflates many distinct kinds of systems.
+- No failure modes, no invariants.
+
+**In the family.** Foundational container paired with Agent, Environment, and Boundary. Compare with Context — System is the container; Context is the ambient situation.
 
 ---
 
@@ -370,7 +828,232 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### Infrastructure/Primitives (5)
+### Transition#9b62
+
+`Infrastructure` · `Data Structures` · R0 · T1
+
+**Gloss.** State change
+
+**Mechanism.**
+
+> The progression from an origin {{state}} to a destination {{state}}, adhering to {{system}} transition rules.
+
+**Invariants.**
+- Legal under the governing rules: a progression the rules do not permit is not a Transition.
+
+#### Design
+
+**Why it exists.** Atomic progression between states — Transition names it. Thin foundational primitive.
+
+**Why Infrastructure.** atomic state change — data
+
+**Can it be removed?** Non-removable. Every StateTransition, phase change consumes Transition.
+
+**Intended use.** atomic progression from origin state to destination state.
+
+**Future uses.** any state-to-state change unit.
+
+**Broad-use contexts.** FSM transitions, database transactions, biological phase transitions, legal regime changes, software state updates, workflow advancements.
+
+**Broad-use intersection (review hypothesis).** origin state, destination state, adherence to transition rules.
+
+**Varies (descendant territory).** atomicity guarantees, reversibility, guards, pre/post conditions.
+
+**Extension shape.** `GuardedTransition`, `ReversibleTransition`, `AtomicTransition`.
+
+**Design tensions.**
+- Atomicity vs real-world partial transitions.
+- System transition rules vs arbitrary state change.
+- Source-to-destination vs multi-source merges.
+
+**Tradeoffs.**
+- Gains: atomic state-change primitive.
+- Gives up: little.
+
+**Critique (diagnostic, not contract requirements).**
+- Applied 2026-07-25 from the queued tranche. `trigger_event` was required while the intersection names only 'origin state, destination state, adherence to transition rules' — a timeout-driven or spontaneous transition has no triggering event, so the schema excluded shapes the intersection admits. Now optional, with the exclusion stated in its description.
+- The queued note also observed that the mechanism claims atomicity with no invariant asserting it, and the resolution runs the other way: the Varies line assigns 'atomicity guarantees' to descendants, so an atomicity invariant would misplace a descendant concern. The mechanism was the thing overclaiming, and the word is gone.
+- What was genuinely missing is the intersection's third element, which had no contract at all: a progression the governing rules do not permit is not a Transition. That is the claim the card is for.
+- The note asked for a collision check against `StateTransition`, and there is none. This pattern is one state change; StateTransition is the finite-state machine governing which changes are legal, `T: S x Event -> S`. StateTransition already depends on Transition, so the relationship is declared and the direction is right — the machine names the edge. Flag resolved. Separately worth noting for its own row: StateTransition has zero invariants at 53 transitive dependents, and its 'only valid transitions allowed' sits in prose.
+
+**In the family.** Foundational primitive paired with State, StateTransition, and Event.
+
+**Supersedes (prior versions).**
+- `Transition#a7b4`
+
+---
+
+### Value#37fd
+
+`Infrastructure` · `Data Structures` · R0 · T1
+
+**Gloss.** A measure of utility
+
+**Mechanism.**
+
+> A quantitative or qualitative measure of utility, worth, or priority assigned to a {{state}} or resource.
+
+#### Design
+
+**Why it exists.** Utility, worth, priority — all need quantifiable representation. Value names this. Foundational across economic and decision-theoretic patterns.
+
+**Why Infrastructure.** measure of utility — data
+
+**Can it be removed?** Non-removable. Every economic, decision-theoretic, and evaluation pattern uses Value.
+
+**Intended use.** quantitative or qualitative measure of utility, worth, or priority.
+
+**Future uses.** any measure that can be compared, accumulated, or exchanged.
+
+**Broad-use contexts.** economic value (tokens, currency), utility scores, priorities, fitness values, preference orderings, confidence weights, attention budgets.
+
+**Broad-use intersection (review hypothesis).** a way to compare two values (ordering or equivalence); a scale or unit.
+
+**Varies (descendant territory).** numeric vs qualitative, bounded vs unbounded, additive vs ordinal, single-dimensional vs vector.
+
+**Extension shape.** `EconomicValue`, `UtilityValue`, `PriorityValue`, `VectorValue`.
+
+**Design tensions.**
+- Quantitative vs qualitative — both are Value; the distinction matters operationally.
+- Value as assigned vs value as inherent — some systems treat value as objective.
+- Utility/worth/priority — three overlapping concepts the pattern conflates.
+
+**Tradeoffs.**
+- Gains: shared economic substrate.
+- Gives up: little.
+
+**Critique (diagnostic, not contract requirements).**
+- Very thin.
+- Conflates distinct value flavors.
+- No invariants.
+
+**In the family.** Foundational primitive paired with Metric, Utility, and Price. Compare with Score — Value is worth; Score is evaluation output.
+
+---
+
+### Infrastructure/Primitives (11)
+
+### Backoff#9e59
+
+`Infrastructure` · `Primitives` · R0 · T2
+
+**Gloss.** Delay subsequent attempts after failure or contention
+
+**Mechanism.**
+
+> After an attempt encounters failure, rejection, or contention and a caller elects to try again, defer the next eligible attempt according to a delay policy. The policy may derive the delay from attempt count, failure history, feedback, or external conditions. Backoff supplies spacing; retry eligibility and retry budgets remain caller policy.
+
+#### Design
+
+**Why it exists.** Retry and contention mechanisms need a shared name for deferring a subsequent attempt without pretending that exponential growth, Fibonacci growth, feedback adaptation, jitter, caps, reset rules, or retry budgets are universal. Backoff pins that reusable family intersection.
+
+**Why Infrastructure.** failure-responsive delay — mechanical primitive
+
+**Can it be removed?** No. Retry, ReAttempt, CircuitBreaker, StateLock, and Throttle use the shared delay concept. Removing it would force each caller to re-declare the family-level spacing semantics.
+
+**Intended use.** defer a subsequent attempt after failure, rejection, or contention according to a delay policy.
+
+**Future uses.** shared parent for exponential, Fibonacci, fixed, feedback-adaptive, and externally signaled delay strategies.
+
+**Broad-use contexts.** retry backoff, thundering-herd prevention, rate-limit recovery, connection retry, TCP congestion, SaaS API integration.
+
+**Broad-use intersection (review hypothesis).** a triggering failure, rejection, or contention outcome; a caller-selected subsequent attempt; and a policy-derived delay before eligibility.
+
+**Varies (descendant territory).** delay progression, feedback inputs, jitter, cap, reset boundary, scope, and retry budget.
+
+**Extension shape.** `ExponentialBackoff`, `FibonacciBackoff`, `AdaptiveBackoff`, and domain-specific feedback policies.
+
+**Design tensions.**
+- Load reduction vs liveness: longer spacing protects a contested target but delays recovery after conditions improve.
+- Local history vs external feedback: some policies derive delay from attempt count while others consume server hints or observed load; the parent must admit both.
+- Shared policy vs caller ownership: Backoff determines spacing, while the decision to retry and the retry budget remain with the caller.
+
+**Tradeoffs.**
+- A shared parent makes retry strategies substitutable at the cost of leaving concrete scheduling guarantees to descendants.
+- Deferral reduces repeated pressure at the cost of progress latency and possible starvation under unfair contention.
+
+**Critique (diagnostic, not contract requirements).**
+- The parent is intentionally mechanism-light: adding a multiplier, jitter, cap, reset rule, or finite budget here would again exclude legitimate family members.
+- The time-delay mechanism excludes negotiation concession and other metaphorical uses of the English word 'backoff'; those belong to different patterns.
+- Starvation, synchronized retries, exhaustion before recovery, and retry amplification remain family-level review risks, but their mitigations depend on the selected descendant and caller policy.
+
+**In the family.** The parent of concrete delay policies such as `ExponentialBackoff`. Composes with `Cooldown` (minimum inter-event gap), `Throttle` (aggregate rate cap), and retry callers such as `Retry`, `ReAttempt`, and `CircuitBreaker`.
+
+**Supersedes (prior versions).**
+- `Backoff#315a`
+- `Backoff#16c2`
+
+---
+
+### CircuitBreaker#3caa
+
+`Infrastructure` · `Primitives` · R1 · T1
+
+**Gloss.** Fail-fast protection against cascading failures
+
+**Mechanism.**
+
+> {{state}} machine wrapper for fallible operations. Monitors failure rates of a target resource. States: (1) 'CLOSED': Requests pass normally. (2) 'OPEN': Requests fail immediately (Fail Fast) without invoking target. (3) 'HALF-OPEN': Limited trial requests allowed to test recovery. Transitions: 'CLOSED' -> 'OPEN' if failure count > threshold. 'OPEN' -> 'HALF-OPEN' after reset timeout. It wraps operations, switching to an open state on failure to prevent cascading overloads, while using {{backoff}} and retry logic to schedule recovery probes.
+
+**Invariants.**
+- Fail Fast: If {{state}} == 'OPEN', request MUST be rejected immediately with zero backend cost.
+- Leakage Protection: In 'HALF-OPEN' state, concurrency is capped (default: 1) to prevent flood during recovery.
+- {{state}} Persistence: Failure counts reset only on successful transition to 'CLOSED'.
+
+**Preconditions.**
+- Failure threshold defined
+- Target resource identified
+
+**Postconditions.**
+- Internal state updated based on outcome
+- Request processed OR Blocked
+
+**Failure modes.**
+- Flapping: Threshold too sensitive causes circuit to oscillate between Open/Closed.
+- Zombie {{state}}: Circuit stuck 'OPEN' because reset logic failed to trigger or persists in failure.
+- False Positive: Transient network blips trip circuit, blocking healthy traffic.
+
+#### Design
+
+**Why it exists.** Retrying a failed resource under load makes the failure worse. CircuitBreaker names the state machine that stops retrying after a threshold: fail fast, give the backend time to recover, test cautiously, then reopen. Without it, cascading failures are the norm — one flaky service takes down its callers, which take down their callers.
+
+**Why Infrastructure.** state-machine wrapper for fallible operations
+
+**Can it be removed?** Non-removable in any serious distributed deployment. The pattern is imported from distributed systems (Nygard, Netflix Hystrix) into agent coordination because the problem is the same: resources fail, retries amplify, coordination dies. Remove it and your agent system becomes a cascading-failure amplifier.
+
+**Intended use.** fail-fast protection via state machine (CLOSED → OPEN → HALF-OPEN).
+
+**Future uses.** any cascading-failure protection mechanism.
+
+**Broad-use contexts.** network circuit breakers, psychological circuit breakers (emotional shutoffs), economic circuit breakers (market halts), database circuit breakers, API backpressure.
+
+**Broad-use intersection (review hypothesis).** three-state machine, failure-rate monitoring, timeout-based state transitions.
+
+**Varies (descendant territory).** reset_timeout (Duration — no arbitrary range), failure threshold, trial-request count in HALF-OPEN, fallback behavior.
+
+**Extension shape.** `AdaptiveCircuitBreaker`, `DistributedCircuitBreaker`, `HysteresisCircuitBreaker`.
+
+**Design tensions.**
+- Fail fast (protect backend) vs serve traffic (protect users) — OPEN state by design fails user requests with zero backend cost, which is the right move for backend and a visible outage for users.
+- Threshold sensitivity — too sensitive causes flapping, too insensitive lets the backend collapse before tripping.
+- HALF-OPEN concurrency cap vs recovery speed — capping at 1 prevents flood, extends recovery; higher caps recover faster and risk re-opening under probe load.
+
+**Tradeoffs.**
+- Gains: cascade prevention, explicit failure semantics, principled recovery via HALF-OPEN probing.
+- Gives up: latency during the state machine's transitions, visibility (OPEN state masks the underlying problem from the user), and threshold tuning effort (the threshold is always wrong somewhere).
+
+**Critique (diagnostic, not contract requirements).**
+- Flapping is a real failure and the default remedy (hysteresis via time-based cooldowns) isn't part of the pattern.
+- Zombie state (stuck OPEN) is named but unmitigated — reset logic lives outside the pattern, which is exactly where it breaks in practice.
+- False positives from transient blips are the most common production complaint and the pattern offers no built-in debouncing; that's a caller concern.
+
+**In the family.** The canonical resilience primitive, paired with Retry (what CircuitBreaker replaces when retries aren't helping), Backoff (the delay discipline for recovery probes), and FailFast (the CLOSED-to-OPEN transition's semantics). Compare with Throttle — CircuitBreaker is binary (pass or fail), Throttle is graduated (rate limit). Both protect downstream resources, at different operating points.
+
+**Supersedes (prior versions).**
+- `CircuitBreaker#4162`
+- `CircuitBreaker#840f`
+
+---
 
 ### DecimalNormalization#9bc0
 
@@ -488,6 +1171,73 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
+### Gate#664d
+
+`Infrastructure` · `Primitives` · R0 · T1
+
+**Gloss.** Filter payload if the target condition is not met
+
+**Mechanism.**
+
+> Evaluates the truth-value of the target {{condition}} and yields a {{decision}}: proceed if the condition holds, halt if not, or debt (proceed with obligation recorded) when configured. Unlike a silent filter, a Gate produces a first-class Decision artifact that downstream systems can route on. Whether a halt stops only the item or the enclosing flow is a descendant's choice.
+
+**Invariants.**
+- Idempotent: Re-evaluating the gate with the same context yields the same result (within validity window).
+- Every evaluation yields a first-class {{decision}}, including a false one.
+
+**Failure modes.**
+- Silent Loss: Important data dropped without alerting the operator.
+
+#### Design
+
+**Why it exists.** A flow-control primitive that emits a typed `Decision` artifact rather than silently dropping filtered items. Without Gate, every codebase re-implements condition-based branching with inconsistent failure semantics — acceptance gates, quality gates, rate-limit gates, security gates all share the structure but fragment on what they yield, how halt propagates, and whether 'debt' (proceed with obligation) is representable.
+
+**Why Infrastructure.** engineered condition-filter primitive — authored, not substrate
+
+**Can it be removed?** No. Gate differentiates against `Check` (observational, no control flow) and `Branch` (dispatch on value), and supplies the reusable Decision-producing abstraction for domain gates. No current vocabulary card asserts an exact `extends Gate` edge, so removal would erase the shared concept rather than strand declared IS_A children.
+
+**Intended use.** condition-based payload filter.
+
+**Future uses.** any checkpoint in a process where progress is conditional.
+
+**Broad-use contexts.** permission gates, validation gates, acceptance gates, release gates, quality gates, rate-limit gates, security gates, sanity checks, A/B cohort selection.
+
+**Broad-use intersection (review hypothesis).** a condition slot (type varies); yields a `Decision` — proceed, halt, or debt.
+
+**Varies (descendant territory).** condition evaluator type, drop behavior, side-effects on drop, blocking vs. non-blocking, timeout, logging.
+
+**Extension shape.** Possible specializations include `SecurityGate`, `RateLimitGate`, `QualityGate`, `TimedGate` and `LoggingGate`; these names do not describe current asserted IS_A edges.
+
+**Design tensions.**
+- Fail-safe versus fail-open is not settled at this level — `varies` assigns blocking-versus-non-blocking to descendants, and three committed consumers halt: TriGate is Fail-Closed on Red, PatternDiscovery halts on prior art, LayeredCheck stops the sequence. A caller cannot tell from the parent whether a halt stops only the item or the enclosing flow, so it must know which gate it holds.
+- Idempotent vs state-sensitive: the Idempotent invariant assumes same context → same decision. Rate-limit and freshness gates depend on time-varying state; the 'same context' boundary is fuzzy and descendants often violate idempotence in spirit even while preserving it in letter.
+- Loud by design vs silently ignorable: Gate emits a Decision artifact, which is visible. But the Silent Loss failure mode acknowledges downstream can drop the artifact. The mechanism produces evidence but does not enforce that the evidence is read.
+
+**Tradeoffs.**
+- Typed Decision output buys downstream routability (debt can be tracked, halts can be reported); pays a wire-format cost (callers must know the Decision enum).
+- Three-state Decision gives richer semantics than binary gates; pays cognitive overhead on every reader.
+- Per-item halt (vs system halt) enables graceful degradation; loses strong system-wide guarantees when those are what the deployment actually wants.
+
+**Critique (diagnostic, not contract requirements).**
+- Applied 2026-07-25 from the queued tranche, which found two of the three disagreements.
+- Its finding is correct: the mechanism yields 'proceed, halt, or debt (proceed with obligation recorded)' while the `policy` parameter described 'reject, queue, redirect' — two different sets of three, neither referring to the other. The parameter now names the two the mechanism actually produces on failure, and its range is no longer 'unspecified'.
+- The third disagreement is in the sidecar itself: this entry's intersection says the Gate 'yields `Decision` (proceed/halt per §3.13 verification-stack taxonomy)' — two outcomes where the mechanism names three. That line also carries a document coordinate an agent cannot act on, which is the class cleaned out of the cards earlier in this pass. The mechanism's three-outcome set is the one the dependent `TriGate` builds on, so it is the one to keep.
+- Applied 2026-07-28, release blocker 2 of 5. The Non-Blocking invariant — 'A false condition must not halt the broader system, only the specific item' — is deleted, and it was wrong four ways.
+
+`usage.varies` assigns 'blocking vs. non-blocking' to descendants, so the parent was annexing descendant territory. THREE COMMITTED CONSUMERS ALREADY VIOLATE IT: TriGate's own invariant is 'Fail-Closed: Red triggers immediate halt', PatternDiscovery halts when prior art covers the proposal, and LayeredCheck stops the sequence when a lower layer fails. This card's own tension already said safety and compliance gates want the broader system halted. And decisively, `Check`'s mechanism defines ITSELF as 'a non-blocking verification primitive … unlike a {{gate}} (which alters control flow via a Decision)' — non-blocking is the property that distinguishes Gate's SIBLING from Gate. It had been asserted on the wrong one of the pair.
+
+Replaced with the property every Gate does share, which `motivation.removability` already calls 'the shared Decision-production invariant' and which was contracted nowhere: every evaluation yields a first-class Decision, including a false one. That is what the mechanism means by 'unlike a silent filter', and it makes the Silent Loss failure mode coherent — the Decision is produced, and downstream may still ignore it, which is what the third tension says. The mechanism's unconditional 'the specific item stops while the broader system continues' is scoped to a descendant's choice for the same reason.
+
+TWO CORRECTIONS to how this blocker was described. The three-outcome mismatch is ALREADY FIXED: `on_failure` reads {halt, debt} and its description ties both to the mechanism. What survived was the sidecar intersection, still saying 'proceed/halt' — and the log two entries above had already diagnosed exactly that and named the mechanism's three as authoritative, without applying it. A finding recorded and not applied, one more time. Now applied.
+
+**In the family.** Sibling to `Check` (observational, no control flow) and `Branch` (structural dispatch). Feeds `Decision` downstream; reads `Condition` upstream. It is the common abstraction for domain-specialized gates across the verification stack, but none currently declares an exact IS_A edge to Gate. `ReceptivityGate` is the Society-layer gate guarding a Solver's Feedback surface against poisoned rejection signals, not an asserted `extends` child.
+
+**Supersedes (prior versions).**
+- `Gate#206d`
+- `Gate#bc63`
+
+---
+
 ### MulticallBatch#16b1
 
 `Infrastructure` · `Primitives` · R1 · T2
@@ -548,7 +1298,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### RpcRedundancy#b6e5
+### RpcRedundancy#92fc
 
 `Infrastructure` · `Primitives` · R1 · T1
 
@@ -556,7 +1306,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 **Mechanism.**
 
-> A single RPC endpoint is a correctness dependency, not merely an availability one: providers rate-limit, fall behind the head, serve reads from a lagging replica, and return stale nonces after a successful broadcast. The pattern maintains a provider pool with per-endpoint health scores derived from latency, error rate, and head-block lag measured against the pool maximum; requests route to the healthiest eligible endpoint, and demoted endpoints re-enter only after a probation window. Reads that gate money, such as account nonce, token balance, allowance, and position state, are cross-checked against a second independent provider, and disagreement blocks the action instead of picking a side. Within one logical transaction sequence a single provider is pinned, so nonce assignment, simulation, broadcast, and receipt polling all observe one replica's view.
+> A single RPC endpoint is a correctness dependency, not merely an availability one: providers rate-limit, fall behind the head, serve reads from a lagging replica, and return stale nonces after a successful broadcast. The pattern maintains a provider pool with per-endpoint health scores derived from latency, error rate, and head-block lag measured against the pool maximum; each endpoint is wrapped in a {{circuit_breaker}}, requests route to the healthiest eligible endpoint, and recovery probes govern re-entry after demotion. Reads that gate money, such as account nonce, token balance, allowance, and position state, are cross-checked against a second independent provider, and disagreement blocks the action instead of picking a side. Within one logical transaction sequence a single provider is pinned, so nonce assignment, simulation, broadcast, and receipt polling all observe one replica's view.
 
 **Invariants.**
 - Every provider eligible for routing has a head-block lag measurement no older than one health interval; unmeasured endpoints are excluded.
@@ -604,11 +1354,199 @@ themselves; rewrite them around the semantic risk and run the placement test.
 **Critique (diagnostic, not contract requirements).**
 - Provider count is not independence; shared infrastructure and identical upstreams must remain visible assumptions.
 
-**In the family.** Supports EventLogIndexing and HeartbeatWatchdog; BlockFinality resolves settlement, not endpoint agreement.
+**In the family.** Composes CircuitBreaker per endpoint and supports EventLogIndexing and HeartbeatWatchdog; BlockFinality resolves settlement, not endpoint agreement.
 
 ---
 
-### StreamResilience#96aa
+### Select#decf
+
+`Infrastructure` · `Primitives` · R0 · T1
+
+**Gloss.** Generic selection of items from a set based on criteria
+
+**Mechanism.**
+
+> Deterministic Filter. Applies a Predicate Function P(x) to every element in Input Set S. Returns a new Subset S' containing only elements where P(x) is True. It filters a set based on specific inclusion criteria.
+
+**Invariants.**
+- Predicate Truth: For all x in Output, Criterion(x) must be True.
+- Subset Property: Output must be a subset of Input (no new items created).
+- Determinism: Same input set + same criteria = same output set.
+
+**Preconditions.**
+- Criterion is decidable for item type
+- Input set is iterable
+
+**Postconditions.**
+- Subset returned
+
+**Failure modes.**
+- Empty Result: No items satisfy the criterion (returns empty set).
+- Predicate Error: The criterion function fails or throws an error for specific inputs.
+
+#### Design
+
+**Why it exists.** Filtering a set by predicate is foundational. Select names the deterministic filter with predicate truth and subset invariants. Without it, filter logic is ad-hoc.
+
+**Why Infrastructure.** deterministic filter primitive
+
+**Can it be removed?** Non-removable. Rally, OODA, Card, and Rank actively compose Select, while several other patterns cite its deterministic subset semantics. Its invariants are set-theoretic foundations.
+
+**Intended use.** deterministic filter — apply predicate P(x) to every element, return subset.
+
+**Future uses.** any "filter by predicate" operation.
+
+**Broad-use contexts.** SQL WHERE, array.filter, set-theoretic filtering, query results, search results, decision making from options.
+
+**Broad-use intersection (review hypothesis).** input set, predicate function, subset output.
+
+**Varies (descendant territory).** predicate complexity, short-circuit semantics, ordering preservation, cost estimation.
+
+**Extension shape.** `IndexedSelect`, `StreamingSelect`, `ParallelSelect`, `CostAwareSelect`.
+
+**Design tensions.**
+- Empty Result (named failure) — no items satisfy — is structural and often legitimate.
+- Predicate Error (named failure) — criterion throws — needs error handling.
+- Determinism vs stateful predicates — predicates that reference mutable state break determinism.
+
+**Tradeoffs.**
+- Gains: set-theoretic filter with clean invariants.
+- Gives up: little — thin primitive that's near-unavoidable.
+
+**Critique (diagnostic, not contract requirements).**
+- Predicate Error handling is unspecified — does the whole Select fail, or is the element skipped?
+- Determinism relies on predicate determinism, which the pattern doesn't verify.
+- Very thin; specific filtering patterns add the domain-specific work.
+- The `strategy` parameter offered `Random`, which contradicts both the mechanism ('Deterministic Filter') and the Determinism invariant ('same input set + same criteria = same output set'). Random sampling is a different operation and does not belong in a deterministic filter's range; it is removed, with the reason recorded on the parameter. `First` was kept — it is deterministic for any given iterable, which the preconditions already require.
+
+**In the family.** Foundational set operation paired with Rank (ordering), Search (retrieval), and Filter (synonym). Compare with Check — Select filters, Check evaluates; both apply predicates but for different outcomes.
+
+**Supersedes (prior versions).**
+- `Select#2fa0`
+
+---
+
+### StateAudit#63cf
+
+`Infrastructure` · `Primitives` · R0 · T1
+
+**Gloss.** Verifying system state after an operation
+
+**Mechanism.**
+
+> A safety pattern where an agent performs an explicit {{audit}} of the {{state}} immediately after a write to ensure the {{state_transition}} occurred as expected. Catches silent API failures.
+
+**Invariants.**
+- Audit timestamp is later than the write it verifies.
+- Compares observed {{state}} against the {{state_transition}} that was expected, not merely that a write returned.
+
+**Failure modes.**
+- Silent write failure: the write reported success and the {{state}} did not change. This is the case the pattern exists for.
+- Audit reads a stale replica, so a successful write looks silently failed.
+
+#### Design
+
+**Why it exists.** API writes don't always succeed silently. StateAudit names the post-write verification: check the expected state actually materialized. Without the pattern, silent failures propagate.
+
+**Why Infrastructure.** verify state after write — mechanical check
+
+**Can it be removed?** Removable in systems with strong write guarantees. Essential where writes can silently fail. The pattern is thin but valuable as a named discipline.
+
+**Intended use.** audit state immediately after write to verify transition occurred as expected.
+
+**Future uses.** any "trust but verify after write" pattern.
+
+**Broad-use contexts.** write-verify in distributed systems, read-after-write consistency checks, SQL audit-trail verification, filesystem post-write checks, transaction-success verification.
+
+**Broad-use intersection (review hypothesis).** write operation, immediate audit, expected-vs-actual check, silent-failure detection.
+
+**Varies (descendant territory).** audit latency (sync vs async), verification depth, retry semantics on mismatch.
+
+**Extension shape.** `SyncStateAudit`, `AsyncStateAudit`, `DeepStateAudit`.
+
+**Design tensions.**
+- Post-write verification cost vs confidence in writes — trusted APIs don't need this; untrusted do.
+- Verification delay vs downstream action — waiting for audit slows pipelines.
+- Silent API failures — the pattern names the threat but doesn't catalog vectors.
+
+**Tradeoffs.**
+- Gains: silent-failure detection.
+- Gives up: throughput. Every write pays the audit.
+
+**Critique (diagnostic, not contract requirements).**
+- Applied 2026-07-25 from the queued tranche. Zero invariants and zero failure modes at 50 transitive dependents, on a pattern whose entire content is an ordering claim: 'an explicit audit of the state immediately after a write'. The note supplies the precedent and it is exact — `ContextFirst` states 'Read-Before-Write: Action timestamp > Context_Refresh timestamp', which is decidable by comparing two timestamps. The mirror of it belongs here and now does.
+- A second invariant covers what the intersection asks and the ordering alone does not deliver: 'expected-vs-actual check'. An audit that confirms a write returned is not an audit of the state, and the mechanism is explicit that the point is catching silent API failures.
+- Two failure modes added. The silent write failure is the case the pattern exists for and was unnamed. The stale-replica read is its inverse and the more confusing one, because a successful write appears to have failed.
+
+**In the family.** Safety primitive paired with Act (the write), Observe (the verification), and StateTransition (what's being verified). Compare with SpotAudit — StateAudit is per-write; SpotAudit is probabilistic sampling.
+
+**Supersedes (prior versions).**
+- `StateAudit#ce13`
+- `StateAudit#2747`
+
+---
+
+### StateTransition#bdc0
+
+`Infrastructure` · `Primitives` · R0 · T1
+
+**Gloss.** Explicit finite-state machine governance
+
+**Mechanism.**
+
+> Finite State Machine. A {{transition}} is defined as T: S x Event -> S. Only valid transitions allowed. Current {{state}} determines available actions.
+
+**Invariants.**
+- Only declared transitions are permitted; an event with no transition from the current {{state}} is refused, not improvised.
+- The available actions are a function of the current {{state}} alone.
+
+**Failure modes.**
+- Undeclared event: an event arrives that the machine has no transition for, and a caller treats the refusal as a failure of the event rather than of the model.
+- Unreachable state: a state is declared with no transition leading to it.
+
+#### Design
+
+**Why it exists.** State changes are not arbitrary — they follow rules (valid transitions, conditions, effects). StateTransition names the finite-state-machine framing. Without it, state changes are ad-hoc and validity gets smeared across callers.
+
+**Why Infrastructure.** FSM governance primitive
+
+**Can it be removed?** Removable in non-FSM systems. Essential in systems where state validity matters. The pattern imports classical FSM discipline.
+
+**Intended use.** explicit FSM — Transition T: S × Event → S.
+
+**Future uses.** any finite-state-machine transition semantic.
+
+**Broad-use contexts.** programming FSMs, workflow engines, protocol state machines, biological state transitions, regulatory process state machines, UI state management.
+
+**Broad-use intersection (review hypothesis).** state set, event set, transition function, only-valid-transitions rule.
+
+**Varies (descendant territory).** deterministic vs non-deterministic, acceptance states, guards on transitions, actions-on-transition.
+
+**Extension shape.** `DeterministicStateTransition`, `GuardedStateTransition`, `HierarchicalStateTransition`.
+
+**Design tensions.**
+- Finite states vs continuous state — FSM assumes discrete states; continuous systems need different patterns.
+- Valid transitions vs emergent states — FSM is defined; real systems have unanticipated states.
+- Current state determines actions — ignores historical context that sometimes matters.
+
+**Tradeoffs.**
+- Gains: principled state change, validity enforcement, clear action-availability.
+- Gives up: fluidity. FSMs are rigid; some systems benefit from looser state semantics.
+
+**Critique (diagnostic, not contract requirements).**
+- Applied 2026-07-25 from the queued tranche. 'Only valid transitions allowed' is the pattern's whole point and was prose-only — zero invariants, zero failure modes, no schema, at 53 transitive dependents. Now stated, along with the mechanism's other claim that had no contract: available actions are a function of the current state alone, which is what makes it a finite-state machine rather than a history-dependent one.
+- Two failure modes added, neither in the commentary. An undeclared event is the common operational confusion — the refusal is read as the event failing rather than the model being incomplete. An unreachable state is the modelling error that a machine with no schema cannot detect.
+- OPEN, for Henrik: a discoverability collision the note raises and that renaming would be the only fix for. `Transition` at 102 transitive dependents is the single atomic step; `StateTransition` at 53 is the machine governing which steps are legal. Both concepts are real and correctly separated — StateTransition already depends on Transition — but the handles do not communicate which is which, and someone looking for 'a state transition' lands on the machine. Renaming either touches every reference at those fan-ins, so it is flagged rather than taken.
+
+**In the family.** Foundational primitive paired with State (the substrate), Event (the trigger), and Transition (the move). Compare with Event — StateTransition is state-to-state; Event is occurrence.
+
+**Supersedes (prior versions).**
+- `StateTransition#3737`
+- `StateTransition#fa0a`
+
+---
+
+### StreamResilience#b75f
 
 `Infrastructure` · `Primitives` · R1 · T1
 
@@ -616,7 +1554,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 **Mechanism.**
 
-> Websocket feeds fail open: the socket stays established while the server stops sending, making absence of data indistinguishable from a quiet market. The pattern makes liveness explicit. A heartbeat timer marks the feed dead when no message or server ping arrives within a timeout scaled to the feed's expected message rate, and the connection is torn down rather than trusted. Reconnection uses exponential backoff with jitter and a ceiling, so a provider outage does not become a self-inflicted request flood. On reconnect the consumer does not resume blind: it records the last applied sequence number, fetches the disconnected interval over REST, replays it in order, and drops duplicates by sequence before live delivery resumes. Sequence gaps seen mid-stream take the same backfill path, and consumers are told the feed is degraded until the gap closes.
+> Websocket feeds fail open: the socket stays established while the server stops sending, making absence of data indistinguishable from a quiet market. The pattern makes liveness explicit. A heartbeat timer marks the feed dead when no message or server ping arrives within a timeout scaled to the feed's expected message rate, and the connection is torn down rather than trusted. Reconnection applies {{backoff}} with an exponential delay, jitter, and a ceiling, so a provider outage does not become a self-inflicted request flood. On reconnect the consumer does not resume blind: it records the last applied sequence number, fetches the disconnected interval over REST, replays it in order, and drops duplicates by sequence before live delivery resumes. Sequence gaps seen mid-stream take the same backfill path, and consumers are told the feed is degraded until the gap closes.
 
 **Invariants.**
 - Applied messages carry strictly increasing per-stream sequence numbers; any gap is either backfilled or the stream is marked degraded.
@@ -664,7 +1602,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 **Critique (diagnostic, not contract requirements).**
 - A reconnected socket is not a recovered stream; readiness follows successful gap reconciliation.
 
-**In the family.** Composes RpcRedundancy and can feed EventLogIndexing; LookbackWindow owns downstream analytical readiness.
+**In the family.** References Backoff for reconnect spacing, composes RpcRedundancy, and can feed EventLogIndexing; LookbackWindow owns downstream analytical readiness.
 
 ---
 
@@ -728,7 +1666,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### FlashLoanGuard#2a47
+### FlashLoanGuard#1671
 
 `Infrastructure` · `Safety` · R1 · T2
 
@@ -1024,7 +1962,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### ReentrancyLock#7714
+### ReentrancyLock#4b6c
 
 `Infrastructure` · `Safety` · R1 · T1
 
@@ -1078,7 +2016,9 @@ themselves; rewrite them around the semantic risk and run the placement test.
 **Critique (diagnostic, not contract requirements).**
 - The universal rule is preservation of invariants across untrusted interaction, not a syntactic claim that every mutation always precedes every call.
 
-**In the family.** Complements TokenBehaviorProbe and MulticallBatch at contract call boundaries.
+**In the family.** Extends the exact canonical Lock contract for a callback-aware DeFi specialization and complements TokenBehaviorProbe and MulticallBatch at contract call boundaries.
+
+**Extends (exact parent).** `sema:Lock#mh:SHA-256:95c2ee952a5301d4b346a5e8693350829d88b3c600048eedcf87bb00c23ee5fb`
 
 ---
 
@@ -1496,7 +2436,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### BridgeQuorumValidation#ca63
+### BridgeQuorumValidation#48a0
 
 `Infrastructure` · `Verification` · R1 · T2
 
@@ -1556,7 +2496,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### OracleAggregation#293b
+### OracleAggregation#44af
 
 `Infrastructure` · `Verification` · R1 · T2
 
@@ -1614,7 +2554,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### OracleFreshness#ee42
+### OracleFreshness#9a45
 
 `Infrastructure` · `Verification` · R1 · T2
 
@@ -1622,7 +2562,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 **Mechanism.**
 
-> Before a price is used for anything irreversible — liquidation, margin checks, settlement — verify that the round is complete, updatedAt satisfies the declared age policy, the answer is inside its allowed domain, and any configured deviation check names an independent or explicitly historical reference. A price that fails the declared admission policy must halt the operation, not fall back silently to the last value. Passing freshness proves timeliness and attribution, not truth. Spot reserves of a single AMM pool are not an oracle: they are flash-loan-manipulable state.
+> Before a price expressed as an {{exchange_rate}} is used for anything irreversible — liquidation, margin checks, settlement — verify that the round is complete, updatedAt satisfies the declared age policy, the answer is inside its allowed domain, and any configured deviation check names an independent or explicitly historical reference. A price that fails the declared admission policy must halt the operation, not fall back silently to the last value. Passing freshness proves timeliness and attribution, not truth. Spot reserves of a single AMM pool are not an oracle: they are flash-loan-manipulable state.
 
 **Invariants.**
 - No irreversible operation consumes a price older than the feed heartbeat
@@ -1668,11 +2608,11 @@ themselves; rewrite them around the semantic risk and run the placement test.
 **Critique (diagnostic, not contract requirements).**
 - Freshness is not truth. The prior wording hid a caller-defined deviation reference and described accepted data as 'sane'; the contract should name the exact policy and evidence it passed.
 
-**In the family.** Feeds HealthFactor, CollateralLiquidation, and OracleAggregation; TWAPWindow may supply a reference but has different manipulation assumptions.
+**In the family.** Specializes admission of a price expressed as ExchangeRate and feeds HealthFactor, CollateralLiquidation, and OracleAggregation; TWAPWindow may supply a reference but has different manipulation assumptions.
 
 ---
 
-### TWAPWindow#e6fb
+### TWAPWindow#18d2
 
 `Infrastructure` · `Verification` · R1 · T2
 
@@ -1788,7 +2728,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-## Mind (11)
+## Mind (12)
 
 ### Mind/Inference (1)
 
@@ -1912,7 +2852,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### Mind/Strategy (9)
+### Mind/Strategy (10)
 
 ### AtomicArbitrage#8893
 
@@ -2033,7 +2973,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### DrawdownStop#f44e
+### DrawdownStop#8b7a
 
 `Mind` · `Strategy` · R1 · T2
 
@@ -2091,7 +3031,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### GridLadder#e434
+### GridLadder#36b8
 
 `Mind` · `Strategy` · R1 · T2
 
@@ -2266,7 +3206,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### SpreadArbitrage#3bfb
+### SpreadArbitrage#7e32
 
 `Mind` · `Strategy` · R1 · T2
 
@@ -2383,7 +3323,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### TakeProfitLadder#b627
+### TakeProfitLadder#4284
 
 `Mind` · `Strategy` · R1 · T2
 
@@ -2441,9 +3381,70 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-## Society (25)
+### TradeDecision#f895
 
-### Society/Economics (15)
+`Mind` · `Strategy` · R1 · T2
+
+**Gloss.** Commit one snapshot-bound trade or no-trade choice after hard DeFi controls
+
+**Mechanism.**
+
+> Before a value-moving trade reaches execution, freeze the candidate set and the market-and-account snapshot used to evaluate it. Include an explicit no-trade {{option}}. Apply {{oracle_freshness}}, {{position_sizing}}, {{portfolio_exposure_cap}}, and {{slippage_bound}} as hard {{gate}} inputs, then use {{select}} under the caller's declared objective and risk policy. Yield one {{decision}} recording the chosen option, snapshot identity, control results, and rationale. A missing or indeterminate hard-control result selects no-trade; the debt path is not permitted for value-moving admission.
+
+**Invariants.**
+- Exactly one option is committed, and no-trade is present whenever every trade candidate fails or lacks evidence.
+- Every admitted trade passed all hard controls against the same identified market-and-account snapshot.
+- The objective, risk policy, candidate set, and thresholds are fixed before evaluation and recorded with the decision.
+
+**Preconditions.**
+- Candidate trades are executable as specified and include an explicit no-trade option.
+- The caller declares its objective, risk policy, and hard-control thresholds before evaluation.
+
+**Postconditions.**
+- A snapshot-bound decision artifact authorizes exactly one trade candidate or records no-trade.
+- Only an admitted trade may proceed to guarded execution.
+
+**Failure modes.**
+- Snapshot skew: oracle, balances, exposure, and quote are evaluated at incompatible states, so individually valid checks describe no real executable trade.
+- Threshold laundering: the caller changes an objective or risk threshold after seeing which candidate would pass.
+- Forced action: no-trade is omitted, turning failure of every candidate into selection of the least invalid trade.
+
+#### Design
+
+**Why it exists.** It closes the gap between isolated DeFi safety checks and the auditable commitment to execute one trade or deliberately do nothing.
+
+**Why Mind.** Selecting among candidate actions under a declared objective and risk policy requires judgment; the controls it invokes remain mechanical dependencies.
+
+**Can it be removed?** Without it, PositionSizing, PortfolioExposureCap, OracleFreshness, and SlippageBound can all pass in isolation while no shared artifact proves they evaluated the same candidate and snapshot.
+
+**Intended use.** Admit one snapshot-bound trade candidate or explicitly select no-trade.
+
+**Future uses.** Strategy rebalances, liquidation bids, keeper actions, and bridge-then-trade workflows.
+
+**Broad-use contexts.** Manual-assisted agents, autonomous trading bots, routers, and portfolio rebalancers.
+
+**Broad-use intersection (review hypothesis).** Executable mutually exclusive options, a no-action option, one coherent snapshot, fixed objective and thresholds, hard-control results, and a durable decision.
+
+**Varies (descendant territory).** Signal model, objective, risk appetite, candidate generation, control thresholds, approval policy, and validity window.
+
+**Extension shape.** HumanApprovedTradeDecision and MultiVenueTradeDecision.
+
+**Design tensions.**
+- A complete audit record improves reproducibility but increases decision latency and payload size outside the card.
+
+**Tradeoffs.**
+- Hard no-trade fallback protects capital while intentionally sacrificing opportunities when evidence is missing or stale.
+
+**Critique (diagnostic, not contract requirements).**
+- Gate permits a configured debt outcome generically, but value-moving TradeDecision must narrow false or indeterminate hard controls to no-trade; caller risk appetite may choose thresholds but cannot bypass the hard-control result after seeing candidates.
+
+**In the family.** Composes the canonical Gate with OracleFreshness, PositionSizing, and PortfolioExposureCap; references SlippageBound; yields the canonical Decision artifact; admitted trades continue into GuardedSwap and their outcomes belong in TradeLedger.
+
+---
+
+## Society (26)
+
+### Society/Economics (16)
 
 ### BondingCurve#25c1
 
@@ -2504,7 +3505,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### CollateralLiquidation#86f7
+### CollateralLiquidation#d621
 
 `Society` · `Economics` · R1 · T2
 
@@ -2735,6 +3736,67 @@ themselves; rewrite them around the semantic risk and run the placement test.
 - The old precondition requiring a capitalized taker every block contradicted the explicit no-taker branch; observability and callable settlement are required, taker presence is not.
 
 **In the family.** A possible CollateralLiquidation execution mechanism; distinct from pool-based Parimutuel settlement.
+
+---
+
+### ExchangeRate#ac47
+
+`Society` · `Economics` · R1 · T1
+
+**Gloss.** Conversion ratio between value systems
+
+**Mechanism.**
+
+> A definable ratio between two distinct {{value}} types or {{metric}}s at a specific point in time. It allows agents with orthogonal utility functions to transact.
+
+**Invariants.**
+- Names the source and target {{value}} types and the ratio between them.
+- Carries the timestamp or window over which the rate is valid.
+- Invertible where there is no spread: Rate(A→B) equals 1 / Rate(B→A).
+
+**Failure modes.**
+- Stale rate: the window has expired and the ratio is applied anyway.
+- Assumed invertibility: a spread is present and the inverse rate is computed rather than quoted.
+
+#### Design
+
+**Why it exists.** Agents with orthogonal utility functions can't transact without a conversion ratio. ExchangeRate names the time-bound ratio between two value types. Without it, multi-metric economies either collapse to a single currency (losing orthogonality) or can't transact (each agent speaks its own value).
+
+**Why Society.** conversion between value systems — multi-party
+
+**Can it be removed?** Removable in single-metric systems. Essential in any multi-currency or multi-metric coordination — token economies, compute/attention/time trades, reputation/skill swaps. The bijectivity invariant is the arbitrage-defense property.
+
+**Intended use.** conversion ratio between distinct Value types at a specific time.
+
+**Future uses.** any unit-conversion ratio artifact.
+
+**Broad-use contexts.** currency FX, compute-token conversions, attention-market rates, time-vs-money tradeoffs, preference-aggregation weightings, protocol-bridge rates.
+
+**Broad-use intersection (review hypothesis).** source Value type, target Value type, ratio, validity timestamp.
+
+**Varies (descendant territory).** volatility tracking, confidence interval, update frequency, market depth, bid-ask spread.
+
+**Extension shape.** `VolatileExchangeRate`, `PeggedExchangeRate`, `OracleExchangeRate`.
+
+**Design tensions.**
+- Two-type ratio vs multi-type network — ExchangeRate is pairwise, and a network of many currencies needs transitive arbitrage resolution, which this pattern does not own.
+- Validity window vs long-term commitments — rates carry a window, and agreements routinely span more than one, so a caller holding a long commitment must re-rate rather than assume.
+
+**Tradeoffs.**
+- Gains: explicit conversion between value types, time-bound freshness, bijectivity discipline.
+- Gives up: spread semantics and multi-party network topology. Real exchange involves market makers and arbitrage that the simple pairwise ratio doesn't capture.
+
+**Critique (diagnostic, not contract requirements).**
+- Adjudicated 2026-07-25. 'Time-Bound: must include a timestamp or validity window' enforced against a field that did not exist — this card had no data schema at all — while its intersection describes a four-field record: 'source Value type, target Value type, ratio, validity timestamp'. The invariant, the intersection and the absent schema were three views of the same gap, so the schema is now written from the intersection.
+- 'Bijectivity: Rate(A→B) must equal 1 / Rate(B→A)' contradicted the varies line, which lists 'bid-ask spread' as descendant territory. A spread is exactly the case where the two rates are not reciprocal — it is the difference between buying and selling — so the invariant forbade the most common real-world descendant. Seventh varies-versus-invariant conflict in the review, and varies wins again: bijectivity now holds where there is no spread, which is the frictionless idealisation it always was.
+- The two failure modes follow from the two repairs, and the second is the practical one: computing an inverse rate instead of quoting it is how a spread silently disappears from a calculation.
+- RESOLVED 2026-07-25: 'Bijectivity vs transaction costs — real exchanges have spreads; strict bijectivity is a clean-model assumption.' That was exactly right and the invariant now says so, holding only where there is no spread. The tension was live because the contract asserted the clean model unconditionally, and it is closed because the contract now names its own idealisation.
+
+**In the family.** Economic primitive paired with Value (the abstract substrate), Price (market-derived rate), and ContinuousResourceAuction (dynamic pricing). Compare with Conversion — ExchangeRate is value-to-value; Conversion is type-to-type. Different abstraction levels for transformation.
+
+**Supersedes (prior versions).**
+- `ExchangeRate#be29`
+- `ExchangeRate#eadb`
 
 ---
 
@@ -3148,7 +4210,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ---
 
-### ParimutuelPool#5e81
+### ParimutuelPool#bb08
 
 `Society` · `Economics` · R1 · T2
 
@@ -3503,7 +4565,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 ### Society/Protocols (6)
 
-### BridgeSettlement#4e6e
+### BridgeSettlement#3394
 
 `Society` · `Protocols` · R1 · T2
 
@@ -3511,7 +4573,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 **Mechanism.**
 
-> A bridge transfer is not a transaction but a conversation: quote the interchain fee and gas payment first, enforce the route's minimum amount, grant {{token_approval}} to the bridge contract, dispatch, then poll message status until the destination chain confirms delivery. Until confirmation the transfer is in flight, not done — downstream steps (staking, swapping on the destination) must wait on settlement. Every dispatch must name a refund recipient that can actually recover funds if delivery fails; an unrecoverable refund path is a burn.
+> A bridge transfer is not a transaction but a conversation: quote the interchain fee and gas payment first, enforce the route's minimum amount, grant {{token_approval}} to the bridge contract, dispatch, then track an explicit {{state_transition}} until the destination chain confirms delivery. Until confirmation the transfer is in flight, not done — downstream steps (staking, swapping on the destination) must wait on settlement. Every dispatch must name a refund recipient that can actually recover funds if delivery fails; an unrecoverable refund path is a burn.
 
 **Invariants.**
 - Funds are either delivered on the destination or recoverable by the refund recipient
@@ -3557,11 +4619,11 @@ themselves; rewrite them around the semantic risk and run the placement test.
 **Critique (diagnostic, not contract requirements).**
 - Delivery-or-recovery is a protocol obligation, not a claim that a compromised bridge can never lose funds; implementations must expose unresolved or failed states rather than fabricate completion.
 
-**In the family.** Composes TokenApproval and may consume BlockFinality and BridgeQuorumValidation.
+**In the family.** Composes TokenApproval, references the canonical StateTransition lifecycle, and may consume BlockFinality and BridgeQuorumValidation.
 
 ---
 
-### GuardedSwap#0104
+### GuardedSwap#764a
 
 `Society` · `Protocols` · R1 · T2
 
@@ -3569,7 +4631,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 
 **Mechanism.**
 
-> A swap is not one call but a guarded sequence. First {{token_approval}} grants the router exactly what the trade needs. A quote is taken and {{slippage_bound}} converts it into an enforced minimum output; {{tx_deadline}} bounds how long the intent may wait in the mempool. Only then is the swap submitted, and the receipt is checked for the actual fill before any downstream accounting records the trade. Simulating the exact calldata first (dry-run) catches path and decimal errors before real funds move.
+> A swap is not one call but a guarded sequence. First {{token_approval}} grants the router exactly what the trade needs. A quote is taken and {{slippage_bound}} converts it into an enforced minimum output; {{tx_deadline}} bounds how long the intent may wait in the mempool. Only then is the swap submitted, and a {{state_audit}} checks the receipt and observed balance changes against the expected fill before any downstream accounting records the trade. Simulating the exact calldata first (dry-run) catches path and decimal errors before real funds move.
 
 **Invariants.**
 - Funds only move after allowance, minimum output, and deadline are all in place
@@ -3615,7 +4677,7 @@ themselves; rewrite them around the semantic risk and run the placement test.
 **Critique (diagnostic, not contract requirements).**
 - The old multi-hop failure implied missing per-leg guards; the actual defect is a missing or miscomputed terminal bound from the whole path.
 
-**In the family.** Composes TokenApproval, SlippageBound, and TxDeadline; MultiHopRoute supplies route composition.
+**In the family.** Composes TokenApproval and StateAudit, references SlippageBound and TxDeadline, and receives route composition from MultiHopRoute.
 
 ---
 

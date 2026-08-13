@@ -1,7 +1,12 @@
 {
   "handle": "StreamResilience",
   "gloss": "Detect, reconnect, and backfill feed gaps so consumers see one sequence",
-  "mechanism": "Websocket feeds fail open: the socket stays established while the server stops sending, making absence of data indistinguishable from a quiet market. The pattern makes liveness explicit. A heartbeat timer marks the feed dead when no message or server ping arrives within a timeout scaled to the feed's expected message rate, and the connection is torn down rather than trusted. Reconnection uses exponential backoff with jitter and a ceiling, so a provider outage does not become a self-inflicted request flood. On reconnect the consumer does not resume blind: it records the last applied sequence number, fetches the disconnected interval over REST, replays it in order, and drops duplicates by sequence before live delivery resumes. Sequence gaps seen mid-stream take the same backfill path, and consumers are told the feed is degraded until the gap closes.",
+  "mechanism": "Websocket feeds fail open: the socket stays established while the server stops sending, making absence of data indistinguishable from a quiet market. The pattern makes liveness explicit. A heartbeat timer marks the feed dead when no message or server ping arrives within a timeout scaled to the feed's expected message rate, and the connection is torn down rather than trusted. Reconnection applies {{backoff}} with an exponential delay, jitter, and a ceiling, so a provider outage does not become a self-inflicted request flood. On reconnect the consumer does not resume blind: it records the last applied sequence number, fetches the disconnected interval over REST, replays it in order, and drops duplicates by sequence before live delivery resumes. Sequence gaps seen mid-stream take the same backfill path, and consumers are told the feed is degraded until the gap closes.",
+  "dependencies": {
+    "references": {
+      "backoff": "sema:Backoff#mh:SHA-256:9e59718422f5408d7892feccb6d538a21103f9573b122b891ee3c8cf66303e72"
+    }
+  },
   "invariants": [
     "Applied messages carry strictly increasing per-stream sequence numbers; any gap is either backfilled or the stream is marked degraded.",
     "Whenever a stream reports healthy, the elapsed time since its last received message or heartbeat is below the configured timeout."
@@ -34,7 +39,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Primitives",
-  "sema_id": "sema:StreamResilience#mh:SHA-256:96aa360cfcf181c2032fa3fbc41efb5730235aaecc36949c11c7e8bbcb2abd4f",
-  "sema_ref": "StreamResilience#96aa",
-  "sema_stub": "96aa"
+  "sema_id": "sema:StreamResilience#mh:SHA-256:b75ff1a208bf185facc66461dc53d65fa62282e5c1a32595348aafb0f251c536",
+  "sema_ref": "StreamResilience#b75f",
+  "sema_stub": "b75f"
 }

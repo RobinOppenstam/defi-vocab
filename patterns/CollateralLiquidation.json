@@ -7,7 +7,7 @@
       "health_factor": "sema:HealthFactor#mh:SHA-256:0e88a9b29c2502d01809bc98878e6d6d8191f8753da6420e8b63fd615dd51942"
     },
     "references": {
-      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:ee42452e62f117cfafd83e65ec0504c5554f628908c9157145ecfa8436c3f359"
+      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:9a45df120ea9a93f437c58bf3d14394f0898fbc375499488957d0b2609d17f01"
     }
   },
   "invariants": [
@@ -39,7 +39,7 @@
   },
   "sema_layer": "Society",
   "sema_category": "Economics",
-  "sema_id": "sema:CollateralLiquidation#mh:SHA-256:86f7e64b1abeaae3dc6cf097f33027a5f03078df42bf93cc965e5d710543fa7e",
-  "sema_ref": "CollateralLiquidation#86f7",
-  "sema_stub": "86f7"
+  "sema_id": "sema:CollateralLiquidation#mh:SHA-256:d621041c81b3a33d937ccd4739a7df0fa891110a9194b95749437118e703b196",
+  "sema_ref": "CollateralLiquidation#d621",
+  "sema_stub": "d621"
 }

@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PATTERNS = ROOT / "patterns"
+STAGING = ROOT / "staging"
 SIDECAR = ROOT / "data" / "design_critique.json"
 LEDGER = ROOT / "reviews" / "ledger.json"
 
@@ -49,16 +50,30 @@ def main() -> int:
     args = parser.parse_args()
     errors: list[str] = []
 
-    pattern_handles: set[str] = set()
+    patterns: dict[str, Path] = {}
     for path in sorted(PATTERNS.glob("*.json")):
         pattern = load_json(path)
         if not isinstance(pattern, dict) or not nonempty_string(pattern.get("handle")):
             errors.append(f"{path.relative_to(ROOT)}: missing string handle")
             continue
         handle = pattern["handle"]
-        if handle in pattern_handles:
-            errors.append(f"duplicate pattern handle: {handle}")
-        pattern_handles.add(handle)
+        if handle in patterns:
+            errors.append(f"duplicate canonical pattern handle: {handle}")
+        patterns[handle] = path
+    if STAGING.exists():
+        staged_handles: set[str] = set()
+        for path in sorted(STAGING.glob("*.json")):
+            pattern = load_json(path)
+            if not isinstance(pattern, dict) or not nonempty_string(pattern.get("handle")):
+                errors.append(f"{path.relative_to(ROOT)}: missing string handle")
+                continue
+            handle = pattern["handle"]
+            if handle in staged_handles:
+                errors.append(f"duplicate staged pattern handle: {handle}")
+            staged_handles.add(handle)
+            patterns[handle] = path
+
+    pattern_handles = set(patterns)
 
     sidecar = load_json(SIDECAR)
     if not isinstance(sidecar, dict):

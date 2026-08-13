@@ -32,12 +32,12 @@
   },
   "dependencies": {
     "references": {
-      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:ee42452e62f117cfafd83e65ec0504c5554f628908c9157145ecfa8436c3f359"
+      "oracle_freshness": "sema:OracleFreshness#mh:SHA-256:9a45df120ea9a93f437c58bf3d14394f0898fbc375499488957d0b2609d17f01"
     }
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Safety",
-  "sema_id": "sema:FlashLoanGuard#mh:SHA-256:2a470894967ed157b8b1975ad6ee6114deeb940aff2f3173ca698d58b9f25840",
-  "sema_ref": "FlashLoanGuard#2a47",
-  "sema_stub": "2a47"
+  "sema_id": "sema:FlashLoanGuard#mh:SHA-256:167106aa18147326ab163e6ae05ce246b10b72190af3ea01e910c2c8426bcef6",
+  "sema_ref": "FlashLoanGuard#1671",
+  "sema_stub": "1671"
 }

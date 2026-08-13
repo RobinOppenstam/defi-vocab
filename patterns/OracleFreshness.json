@@ -1,7 +1,12 @@
 {
   "handle": "OracleFreshness",
   "gloss": "Validate a price feed's staleness and sanity before trusting it",
-  "mechanism": "Before a price is used for anything irreversible \u2014 liquidation, margin checks, settlement \u2014 verify that the round is complete, updatedAt satisfies the declared age policy, the answer is inside its allowed domain, and any configured deviation check names an independent or explicitly historical reference. A price that fails the declared admission policy must halt the operation, not fall back silently to the last value. Passing freshness proves timeliness and attribution, not truth. Spot reserves of a single AMM pool are not an oracle: they are flash-loan-manipulable state.",
+  "mechanism": "Before a price expressed as an {{exchange_rate}} is used for anything irreversible \u2014 liquidation, margin checks, settlement \u2014 verify that the round is complete, updatedAt satisfies the declared age policy, the answer is inside its allowed domain, and any configured deviation check names an independent or explicitly historical reference. A price that fails the declared admission policy must halt the operation, not fall back silently to the last value. Passing freshness proves timeliness and attribution, not truth. Spot reserves of a single AMM pool are not an oracle: they are flash-loan-manipulable state.",
+  "dependencies": {
+    "references": {
+      "exchange_rate": "sema:ExchangeRate#mh:SHA-256:ac473b9c9dc4c536a76b952a76d7c7f1cbbf61ef8092404ae98f0f73ea66acfd"
+    }
+  },
   "invariants": [
     "No irreversible operation consumes a price older than the feed heartbeat",
     "Manipulable spot state is never the sole price source"
@@ -32,7 +37,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Verification",
-  "sema_id": "sema:OracleFreshness#mh:SHA-256:ee42452e62f117cfafd83e65ec0504c5554f628908c9157145ecfa8436c3f359",
-  "sema_ref": "OracleFreshness#ee42",
-  "sema_stub": "ee42"
+  "sema_id": "sema:OracleFreshness#mh:SHA-256:9a45df120ea9a93f437c58bf3d14394f0898fbc375499488957d0b2609d17f01",
+  "sema_ref": "OracleFreshness#9a45",
+  "sema_stub": "9a45"
 }

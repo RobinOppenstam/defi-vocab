@@ -1,8 +1,9 @@
 # defi-vocab
 
-A DeFi vocabulary for [Sema](https://github.com/emergent-wisdom/sema) 0.5+ — 62 content-addressed
+A DeFi vocabulary for [Sema](https://github.com/emergent-wisdom/sema) 0.5+ — 80 content-addressed
 pattern cards covering execution safety, AMM mechanics, lending and liquidation, oracle
-hygiene, bridge security, governance, token economics, and trading-bot operations.
+hygiene, bridge security, governance, token economics, trading-bot operations, and
+snapshot-bound trade decisions.
 
 Every pattern is grounded in real implementations and real vulnerability classes: DEX routers,
 lending protocols, grid/sniper/arbitrage bots, cross-chain staking flows, and audited exploit
@@ -11,8 +12,8 @@ postmortems (Ronin, Wormhole, Nomad, UST, ERC-4626 inflation attacks, …).
 ## Vocabulary root
 
 ```
-sema:vocab#mh:SHA-256:d74e9d72019a28df9d087ed077bbb1a724c8376df04e0a50f39df0c40d3f0d68
-sema:catalog#mh:SHA-256:02179bf1d89c065db629831f901cb5b2f404e1e3ff35884ad46fb73501773214
+sema:vocab#mh:SHA-256:c9c11ce89ef4b364dfa57077e5947c82cf20b78cda1b6e265f87395368b52546
+sema:catalog#mh:SHA-256:1bc310f5e878ce0aa815db9b5f80509901d5b7df9d42ee6698afc71869353d3c
 ```
 
 The semantic root fingerprints the definitions and dependency graph. The catalog root also
@@ -39,13 +40,13 @@ recomputes both roots, and compiles a fresh SQLite read model before it succeeds
 
 ```bash
 sema package defi.db \
-  --output-dir dist/defi-0.1.1 \
+  --output-dir dist/defi-0.2.0 \
   --name defi \
-  --version 0.1.1 \
+  --version 0.2.0 \
   --github-repo RobinOppenstam/defi-vocab
 ```
 
-Upload both generated files unchanged to the published GitHub release `v0.1.1`. Consumers then
+Upload both generated files unchanged to the published GitHub release `v0.2.0`. Consumers then
 install the release manifest, not a branch or a repository URL:
 
 ```bash
@@ -53,7 +54,7 @@ sema install https://github.com/RobinOppenstam/defi-vocab/releases/latest/downlo
 sema use defi
 ```
 
-Version `0.1.1` is experimental vocabulary content. It is a reviewed design-language corpus,
+Version `0.2.0` is experimental vocabulary content. It is a reviewed design-language corpus,
 not a smart-contract audit or a guarantee that an implementation is safe.
 
 ## Author and review patterns
@@ -89,21 +90,26 @@ Then ask the agent to `sema_search` for concepts like *slippage*, *liquidation*,
 
 Patterns live in `patterns/*.json`, one card per file, with resolved dependency hashes so
 each file is independently verifiable. The taxonomy places each pattern in Sema's shared
-ontology (Physics / Mind / Society / Infrastructure); every card also carries
-`_meta.domain: "DeFi"` as a cross-cutting facet.
+ontology (Physics / Mind / Society / Infrastructure). DeFi-authored cards carry
+`_meta.domain: "DeFi"`; canonical bootstrap imports preserve their exact upstream identity
+and metadata.
 
 The initial publication review, corrections, coverage, and residual limits are recorded in
 [`reviews/publication-review.json`](reviews/publication-review.json). The resumable mainflow
 review state is recorded in [`reviews/ledger.json`](reviews/ledger.json).
+The exact Sema 0.5.0 imports and their upstream commit are recorded in
+[`reviews/bootstrap-import-0.5.0.json`](reviews/bootstrap-import-0.5.0.json), and the
+release evidence is recorded in [`reviews/release-0.2.0.json`](reviews/release-0.2.0.json).
 
 Dependency clusters:
 
-- **Execution:** TokenApproval → GuardedSwap → MultiHopRoute / GridLadder / TakeProfitLadder / DrawdownStop / TWAPExecution
-- **Oracles:** OracleFreshness → TWAPWindow / OracleAggregation / FlashLoanGuard → ParimutuelPool → SpreadArbitrage
+- **Decision:** Option / Select → Decision → Gate → TradeDecision → guarded execution
+- **Execution:** Lock → ReentrancyLock; StateAudit → GuardedSwap → MultiHopRoute / GridLadder / TakeProfitLadder / DrawdownStop / TWAPExecution
+- **Oracles:** ExchangeRate → OracleFreshness → TWAPWindow / OracleAggregation / FlashLoanGuard → ParimutuelPool → SpreadArbitrage
 - **Lending:** HealthFactor → CollateralLiquidation / LiquidationBuffer → DutchAuction, KinkedInterestModel, InsuranceFund
 - **Governance:** TimelockGovernance / VotingSnapshot / ProtocolFeeSwitch / EmergencyPause
-- **Bridges:** BridgeSettlement → BridgeQuorumValidation, BlockFinality
-- **Bot operations:** TradeLedger, GasAccounting, IntentDeduplication, WalletIsolation, RpcRedundancy, StreamResilience, HeartbeatWatchdog, LookbackWindow
+- **Bridges:** StateTransition → BridgeSettlement → BridgeQuorumValidation, BlockFinality
+- **Bot operations:** CircuitBreaker → RpcRedundancy; Backoff → StreamResilience; TradeLedger, GasAccounting, IntentDeduplication, WalletIsolation, HeartbeatWatchdog, LookbackWindow
 - **Token economics:** LPPosition, DelegatedStake, RewardSiphonGuard → LiquidityMining, VestingSchedule, BondingCurve, StablecoinPeg, FundingRateAnchor
 
 ## License

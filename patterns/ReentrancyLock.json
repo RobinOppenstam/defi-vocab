@@ -1,5 +1,6 @@
 {
   "handle": "ReentrancyLock",
+  "extends": "sema:Lock#mh:SHA-256:95c2ee952a5301d4b346a5e8693350829d88b3c600048eedcf87bb00c23ee5fb",
   "gloss": "One mutation per call stack: lock state-changing entrypoints against re-entry",
   "mechanism": "Any external call \u2014 token transfer, hook, callback \u2014 hands execution to code that may call back in before state settles. The lock takes a mutex across the relevant accounting boundary and releases it when the call stack unwinds, so an unauthorized re-entry meets a closed door instead of stale accounting. Checks-effects-interactions is the ordinary discipline; protocols that require callbacks instead expose an explicit intermediate state whose invariants remain protected. Cross-contract variants re-enter through a second service sharing the same accounting, so the lock scope must follow the shared resource rather than one contract address.",
   "invariants": [
@@ -32,7 +33,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Safety",
-  "sema_id": "sema:ReentrancyLock#mh:SHA-256:7714c4ad669f77924ae56af7fc4d65e0f2d6fb3ed96a61b1dc5a40e9af40672f",
-  "sema_ref": "ReentrancyLock#7714",
-  "sema_stub": "7714"
+  "sema_id": "sema:ReentrancyLock#mh:SHA-256:4b6c83c64f501abd8149f68ce8f98179f83404eb59efba9580fb7200aae3a7e5",
+  "sema_ref": "ReentrancyLock#4b6c",
+  "sema_stub": "4b6c"
 }
