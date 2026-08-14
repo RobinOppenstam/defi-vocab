@@ -1,7 +1,12 @@
 {
   "handle": "RpcRedundancy",
   "gloss": "Read chain state through rotated, health-scored providers with pinned sequences",
-  "mechanism": "A single RPC endpoint is a correctness dependency, not merely an availability one: providers rate-limit, fall behind the head, serve reads from a lagging replica, and return stale nonces after a successful broadcast. The pattern maintains a provider pool with per-endpoint health scores derived from latency, error rate, and head-block lag measured against the pool maximum; requests route to the healthiest eligible endpoint, and demoted endpoints re-enter only after a probation window. Reads that gate money, such as account nonce, token balance, allowance, and position state, are cross-checked against a second independent provider, and disagreement blocks the action instead of picking a side. Within one logical transaction sequence a single provider is pinned, so nonce assignment, simulation, broadcast, and receipt polling all observe one replica's view.",
+  "mechanism": "A single RPC endpoint is a correctness dependency, not merely an availability one: providers rate-limit, fall behind the head, serve reads from a lagging replica, and return stale nonces after a successful broadcast. The pattern maintains a provider pool with per-endpoint health scores derived from latency, error rate, and head-block lag measured against the pool maximum; each endpoint is wrapped in a {{circuit_breaker}}, requests route to the healthiest eligible endpoint, and recovery probes govern re-entry after demotion. Reads that gate money, such as account nonce, token balance, allowance, and position state, are cross-checked against a second independent provider, and disagreement blocks the action instead of picking a side. Within one logical transaction sequence a single provider is pinned, so nonce assignment, simulation, broadcast, and receipt polling all observe one replica's view.",
+  "dependencies": {
+    "composes_with": {
+      "circuit_breaker": "sema:CircuitBreaker#mh:SHA-256:3caa9c387c04bb2ac66ec35a6cfe2665e11339f0d47576b96d68229226580c76"
+    }
+  },
   "invariants": [
     "Every provider eligible for routing has a head-block lag measurement no older than one health interval; unmeasured endpoints are excluded.",
     "All calls belonging to one nonce sequence are served by the pinned provider until the sequence completes or the pin is explicitly rotated."
@@ -34,7 +39,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Primitives",
-  "sema_id": "sema:RpcRedundancy#mh:SHA-256:b6e544aa73e1db6e29954dca1e4ba5fd6301d7ef51ceed14f8bc8b7ccaa7f3b1",
-  "sema_ref": "RpcRedundancy#b6e5",
-  "sema_stub": "b6e5"
+  "sema_id": "sema:RpcRedundancy#mh:SHA-256:92fcfb5d5dd32729f895c8c040a5935578c785d92cced20164ba974ff4538700",
+  "sema_ref": "RpcRedundancy#92fc",
+  "sema_stub": "92fc"
 }

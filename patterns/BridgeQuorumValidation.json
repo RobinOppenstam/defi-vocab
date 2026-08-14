@@ -21,7 +21,7 @@
   ],
   "dependencies": {
     "references": {
-      "bridge_settlement": "sema:BridgeSettlement#mh:SHA-256:4e6e4ee0389ecae1d092a01e323390d59f92aa045202c3608dc40c2fd3aad0c1"
+      "bridge_settlement": "sema:BridgeSettlement#mh:SHA-256:3394f9bc66609eb469cc45f8b62b9f96e07980ac964319a0b615ddc6a4bee4f3"
     }
   },
   "_meta": {
@@ -38,7 +38,7 @@
   },
   "sema_layer": "Infrastructure",
   "sema_category": "Verification",
-  "sema_id": "sema:BridgeQuorumValidation#mh:SHA-256:ca63c861933d34691e11437c676010cce252db247b5ac169fb8aba4b87bc6927",
-  "sema_ref": "BridgeQuorumValidation#ca63",
-  "sema_stub": "ca63"
+  "sema_id": "sema:BridgeQuorumValidation#mh:SHA-256:48a0883eb14969959e8aec67179dba46ad03f660be66808e3c28e92368c9c381",
+  "sema_ref": "BridgeQuorumValidation#48a0",
+  "sema_stub": "48a0"
 }

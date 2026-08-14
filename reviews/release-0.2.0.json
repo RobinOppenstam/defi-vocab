@@ -1,0 +1,36 @@
+{
+  "release": "0.2.0",
+  "date": "2026-08-14",
+  "status": "READY_HELD_FOR_PUBLICATION",
+  "previous_release": "0.1.1",
+  "pattern_count": 80,
+  "review_method": "Sema mainflow scenario-first review with full design sidecar and per-pattern ledger",
+  "approval": {
+    "status": "OWNER_WAIVER",
+    "note": "The personal repository owner explicitly waived external or independent sign-off."
+  },
+  "scope": {
+    "canonical_bootstrap_imports": 17,
+    "new_defi_patterns": ["TradeDecision"],
+    "directly_edited_existing_patterns": 6,
+    "cascaded_existing_patterns": 10,
+    "total_existing_patterns_rehashed": 16,
+    "final_corpus": 80
+  },
+  "roots": {
+    "semantic": "c9c11ce89ef4b364dfa57077e5947c82cf20b78cda1b6e265f87395368b52546",
+    "catalog": "1bc310f5e878ce0aa815db9b5f80509901d5b7df9d42ee6698afc71869353d3c"
+  },
+  "artifacts": {
+    "patterns_zip": "defi-patterns-0.2.0.zip",
+    "patterns_zip_sha256": "bc1670b282802704d1010621a937a7220b31e4ade787f5ef59b1e8321f175e70",
+    "library_manifest": "library.json",
+    "library_manifest_sha256": "0e473b0264a5a62ab2649aa3e9dcece8de463ae8ea9748923e8ef705d372d854"
+  },
+  "verification": {
+    "clean_rebuild_matches": true,
+    "upgrade_test": "defi 0.1.1 (62 patterns) -> 0.2.0 (80 patterns)",
+    "package_compiled_fresh_read_model": true
+  },
+  "publication_hold": "Do not merge, tag, publish a GitHub release, or update the registry until the repository owner resumes the release."
+}

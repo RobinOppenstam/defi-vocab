@@ -13,9 +13,9 @@ That bug produced two wrong cascade figures in review, including a claim that
 editing Lock affected two patterns when it affects 112. Use this script instead
 of writing extraction inline.
 
-Reads the canonical release sources in patterns/. The database remains authoritative
-for identity changes (see AGENTS.md); for read-only measurement the sources are
-equivalent and need no database.
+Reads canonical release sources in patterns/ and overlays staging/ by handle.
+The database remains authoritative for identity changes (see AGENTS.md); for
+read-only pre-apply measurement the overlaid sources need no database.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 VOCAB_DIR = REPO_ROOT / "patterns"
+STAGING_DIR = REPO_ROOT / "staging"
 
 HASH_RE = re.compile(r"SHA-256:([0-9a-f]{64})")
 HANDLE_RE = re.compile(r"^sema:([A-Za-z0-9_]+)")
@@ -38,6 +39,10 @@ def load() -> dict[str, dict]:
     for path in sorted(VOCAB_DIR.glob("*.json")):
         card = json.loads(path.read_text())
         patterns[card["handle"]] = card
+    if STAGING_DIR.exists():
+        for path in sorted(STAGING_DIR.glob("*.json")):
+            card = json.loads(path.read_text())
+            patterns[card["handle"]] = card
     if not patterns:
         sys.exit(f"no pattern exports found in {VOCAB_DIR}")
     return patterns
@@ -57,7 +62,8 @@ def iter_strings(node):
 
 def dependency_targets(card: dict, known: set[str]) -> set[str]:
     targets = set()
-    for ref in iter_strings(card.get("dependencies") or {}):
+    relation_fields = [card.get("extends"), card.get("dependencies") or {}]
+    for ref in iter_strings(relation_fields):
         match = HANDLE_RE.match(ref)
         if match and match.group(1) in known and match.group(1) != card["handle"]:
             targets.add(match.group(1))

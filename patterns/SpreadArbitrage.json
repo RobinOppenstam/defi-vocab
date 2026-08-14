@@ -4,7 +4,7 @@
   "mechanism": "In a binary market the two outcomes together pay exactly one unit, so whenever YES plus NO trades below that unit the spread is riskless margin \u2014 enter both legs, hold to resolution, collect the difference. The same logic spans venues: hedge a position on one platform against its complement on another when combined pricing dips below parity, as in markets built on a {{parimutuel_pool}}. Execution risk is the whole game: legs must fill close together and near quoted prices, or the arbitrage becomes a directional bet the strategy never priced.",
   "dependencies": {
     "references": {
-      "parimutuel_pool": "sema:ParimutuelPool#mh:SHA-256:5e8173e56e53e6a9c23d5c074d32301fd80ac16336379b0911ffa1663861f3ba"
+      "parimutuel_pool": "sema:ParimutuelPool#mh:SHA-256:bb08d6228dfbddb65169beb6571f71414be204504b3d46b6679ffc901b3e6fc0"
     }
   },
   "invariants": [
@@ -36,7 +36,7 @@
   },
   "sema_layer": "Mind",
   "sema_category": "Strategy",
-  "sema_id": "sema:SpreadArbitrage#mh:SHA-256:3bfbcc98553b0115891edc8ebc89c4187545d4aa9f381b2269204dc1f7cdcc21",
-  "sema_ref": "SpreadArbitrage#3bfb",
-  "sema_stub": "3bfb"
+  "sema_id": "sema:SpreadArbitrage#mh:SHA-256:7e32c992734b04745aeafe5e106702efc2047aaf0022a59213f26be37e757e4a",
+  "sema_ref": "SpreadArbitrage#7e32",
+  "sema_stub": "7e32"
 }
